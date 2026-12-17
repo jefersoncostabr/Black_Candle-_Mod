@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.mcreator.whitherskull.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "AbstractFurnaceBlockEntityMixin",
+    "AbstractFurnaceMenuMixin",
+    "SlotMixin",
+    "VanillaContainerWrapperMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
