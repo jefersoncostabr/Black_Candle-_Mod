@@ -1,0 +1,31 @@
+{
+  "_fv": 92,
+  "_type": "recipe",
+  "definition": {
+    "recipeType": "Crafting",
+    "recipeRetstackSize": 1,
+    "group": "",
+    "unlockingItems": [
+      "Blocks.SKULL#1"
+    ],
+    "cookingBookCategory": "MISC",
+    "xpReward": 0.0,
+    "cookingTime": 200,
+    "craftingBookCategory": "MISC",
+    "recipeShapeless": false,
+    "recipeSlots": [
+      "Blocks.DIAMOND_BLOCK",
+      "Items.BLAZE_ROD",
+      "Blocks.DIAMOND_BLOCK",
+      "Items.BLAZE_ROD",
+      "Blocks.SKULL#1",
+      "Items.BLAZE_ROD",
+      "Blocks.DIAMOND_BLOCK",
+      "Items.BLAZE_ROD",
+      "Blocks.DIAMOND_BLOCK"
+    ],
+    "recipeReturnStack": "Items.NETHER_STAR",
+    "name": "nether_star_rcp",
+    "namespace": "mod"
+  }
+}

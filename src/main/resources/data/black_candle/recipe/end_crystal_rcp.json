@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aaa",
+    "bcd",
+    "aea"
+  ],
+  "key": {
+    "a": "minecraft:glass_pane",
+    "b": "minecraft:diamond_block",
+    "c": "minecraft:ender_eye",
+    "d": "minecraft:blaze_powder",
+    "e": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "minecraft:end_crystal",
+    "count": 1
+  }
+}

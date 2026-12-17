@@ -1,0 +1,20 @@
+package net.mcreator.whitherskull;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+public final class BlackCandleConditions {
+	private BlackCandleConditions() {
+	}
+
+	public static boolean isNightWithLitBlackCandleAbove(Level level, BlockPos pos) {
+		long timeOfDay = Math.floorMod(level.getOverworldClockTime(), 24000L);
+		var candle = level.getBlockState(pos.above());
+		return candle.is(Blocks.DYED_CANDLE.pick(DyeColor.BLACK))
+				&& candle.getValue(BlockStateProperties.LIT)
+				&& timeOfDay >= 13000L && timeOfDay < 23000L;
+	}
+}

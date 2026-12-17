@@ -1,0 +1,21 @@
+{
+  "_fv": 92,
+  "_type": "recipe",
+  "definition": {
+    "recipeType": "Blasting",
+    "recipeRetstackSize": 1,
+    "group": "",
+    "unlockingItems": [
+      "Blocks.SKULL#0"
+    ],
+    "cookingBookCategory": "MISC",
+    "xpReward": 4.0,
+    "cookingTime": 1000,
+    "craftingBookCategory": "MISC",
+    "recipeShapeless": false,
+    "blastingInputStack": "Blocks.SKULL#0",
+    "blastingReturnStack": "Blocks.SKULL#1",
+    "name": "whitherskullrcp",
+    "namespace": "mod"
+  }
+}

@@ -1,0 +1,7 @@
+.gradle/
+build/
+run/
+.mcreator/
+.eclipse/
+.vscode/
+/whither_skull-*.jar

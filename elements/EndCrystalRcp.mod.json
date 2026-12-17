@@ -1,0 +1,31 @@
+{
+  "_fv": 92,
+  "_type": "recipe",
+  "definition": {
+    "recipeType": "Crafting",
+    "recipeRetstackSize": 1,
+    "group": "",
+    "unlockingItems": [
+      "Items.ENDER_EYE"
+    ],
+    "cookingBookCategory": "MISC",
+    "xpReward": 0.0,
+    "cookingTime": 200,
+    "craftingBookCategory": "MISC",
+    "recipeShapeless": false,
+    "recipeSlots": [
+      "Blocks.GLASS_PANE",
+      "Blocks.GLASS_PANE",
+      "Blocks.GLASS_PANE",
+      "Blocks.DIAMOND_BLOCK",
+      "Items.ENDER_EYE",
+      "Items.BLAZE_POWDER",
+      "Blocks.GLASS_PANE",
+      "Items.AMETHYST_SHARD",
+      "Blocks.GLASS_PANE"
+    ],
+    "recipeReturnStack": "Items.END_CRYSTAL",
+    "name": "end_crystal_rcp",
+    "namespace": "mod"
+  }
+}

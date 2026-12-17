@@ -1,0 +1,102 @@
+{
+  "mod_elements": [
+    {
+      "name": "Whitherskullrcp",
+      "type": "recipe",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "whitherskullrcp",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/recipe/whitherskullrcp.json",
+          "src/main/resources/data/black_candle/advancement/recipes/whitherskullrcp.json"
+        ]
+      }
+    },
+    {
+      "name": "Star",
+      "type": "recipe",
+      "compiles": true,
+      "locked_code": true,
+      "registry_name": "star",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/recipe/nether_star_rcp.json",
+          "src/main/resources/data/black_candle/advancement/recipes/star.json"
+        ]
+      }
+    },
+    {
+      "name": "BlackCandleCrafting",
+      "type": "code",
+      "compiles": true,
+      "locked_code": true,
+      "registry_name": "black_candle_crafting",
+      "metadata": {
+        "files": [
+          "src/main/java/net/mcreator/whitherskull/BlackCandleCrafting.java"
+        ]
+      }
+    },
+    {
+      "name": "EnderPearlRcp",
+      "type": "recipe",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "ender_pearl_rcp",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/recipe/ender_pearl_rcp.json",
+          "src/main/resources/data/black_candle/advancement/recipes/ender_pearl_rcp.json"
+        ]
+      }
+    },
+    {
+      "name": "EndCrystalRcp",
+      "type": "recipe",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "end_crystal_rcp",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/recipe/end_crystal_rcp.json",
+          "src/main/resources/data/black_candle/advancement/recipes/end_crystal_rcp.json"
+        ]
+      }
+    }
+  ],
+  "variable_elements": [],
+  "sound_elements": [],
+  "tag_elements": {},
+  "tab_element_order": {},
+  "language_map": {
+    "en_us": {}
+  },
+  "metadata": {
+    "files": [
+      "src/main/resources/META-INF/neoforge.mods.toml",
+      "src/main/resources/pack.mcmeta",
+      "src/main/java/net/mcreator/whitherskull/BlackCandleMod.java"
+    ]
+  },
+  "foldersRoot": {
+    "name": "~",
+    "children": []
+  },
+  "workspaceSettings": {
+    "modid": "black_candle",
+    "modName": "Black Candle",
+    "version": "1.0.0",
+    "author": "MCreator",
+    "websiteURL": "https://mcreator.net",
+    "license": "Not specified",
+    "serverSideOnly": false,
+    "requiredMods": [],
+    "dependencies": [],
+    "dependants": [],
+    "mcreatorDependencies": [],
+    "currentGenerator": "neoforge-26.3",
+    "modElementsPackage": "net.mcreator.whitherskull"
+  },
+  "mcreatorVersion": 202600349611
+}
