@@ -41,7 +41,7 @@ public final class BlackCandleZombieSpawner {
 	private static final int TICKS_PER_SECOND = 20;
 	private static final int MAX_SCAN_INTERVAL_SECONDS = 60;
 	private static final int MAX_SPAWN_INTERVAL_SECONDS = 86400;
-	private static final int MAX_PLAYER_ACTIVATION_RADIUS = 32;
+	private static final int MAX_PLAYER_ACTIVATION_RADIUS = 64;
 	private static final int MAX_SPAWN_SEARCH_RADIUS = 16;
 	private static final int MAX_ZOMBIES_PER_ATTEMPT = 6;
 	private static final int DIAGNOSTIC_LOG_INTERVAL_TICKS = 200;

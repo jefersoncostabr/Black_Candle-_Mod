@@ -1,18 +1,15 @@
-import groovy.json.JsonOutput
-import groovy.json.JsonSlurper
-
 plugins {
     id 'eclipse'
     id 'net.neoforged.moddev' version '2.0.148'
 }
 
 version = '1.0'
-base.archivesName = "black-candle"
+base.archivesName = "modid"
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
-    version = "26.3.0.103"
+    version = "26.3.0.99"
 
     runs {
         client {
@@ -44,60 +41,6 @@ neoForge {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
-}
-
-def conditionalBlastingRecipesFile = layout.projectDirectory.file('src/main/resources/conditional_blasting_recipes.json')
-def conditionalCraftingRecipesFile = layout.projectDirectory.file('src/main/resources/conditional_crafting_recipes.json')
-def resourceDirectory = layout.projectDirectory.dir('src/main/resources')
-
-tasks.named('processResources') {
-    inputs.files(conditionalBlastingRecipesFile, conditionalCraftingRecipesFile)
-    doLast { task ->
-        def lists = [
-            [file: conditionalBlastingRecipesFile, kind: 'blasting', types: [
-                'minecraft:blasting': 'black_candle:conditional_blasting',
-                'black_candle:conditional_blasting': 'black_candle:conditional_blasting'
-            ]],
-            [file: conditionalCraftingRecipesFile, kind: 'crafting', types: [
-                'minecraft:crafting_shaped': 'black_candle:black_candle_crafting',
-                'black_candle:black_candle_crafting': 'black_candle:black_candle_crafting',
-                'minecraft:crafting_shapeless': 'black_candle:black_candle_crafting_shapeless',
-                'black_candle:black_candle_crafting_shapeless': 'black_candle:black_candle_crafting_shapeless'
-            ]]
-        ]
-        lists.each { list ->
-            def config = new JsonSlurper().parse(list.file.asFile, 'UTF-8')
-            if (!(config instanceof Map) || !(config.recipes instanceof List)) {
-                throw new GradleException("${list.file.asFile.name} must contain a recipes array")
-            }
-
-            def seen = new HashSet<String>()
-            config.recipes.each { id ->
-                if (!(id instanceof String) || !(id ==~ /[a-z0-9_.-]+:[a-z0-9_.\/-]+/)) {
-                    throw new GradleException("Invalid conditional ${list.kind} recipe ID: ${id}")
-                }
-                def parts = id.split(':', 2)
-                if (parts[1].split('/').any { it == '.' || it == '..' || it.isEmpty() }) {
-                    throw new GradleException("Invalid conditional ${list.kind} recipe path: ${id}")
-                }
-                if (!seen.add(id)) {
-                    throw new GradleException("Duplicate conditional ${list.kind} recipe ID: ${id}")
-                }
-                def relativePath = "data/${parts[0]}/recipe/${parts[1]}.json"
-                def source = resourceDirectory.file(relativePath).asFile
-                def output = new File(task.destinationDir, relativePath)
-                if (!source.isFile() || !output.isFile()) {
-                    throw new GradleException("Conditional ${list.kind} recipe not found in mod resources: ${id}")
-                }
-                def recipe = new JsonSlurper().parse(source, 'UTF-8')
-                if (!(recipe instanceof Map) || !list.types.containsKey(recipe.type)) {
-                    throw new GradleException("Conditional recipe ${id} must be a ${list.kind} recipe")
-                }
-                recipe.type = list.types[recipe.type]
-                output.setText(JsonOutput.prettyPrint(JsonOutput.toJson(recipe)) + '\n', 'UTF-8')
-            }
-        }
-    }
 }
 
 apply from: 'mcreator.gradle'

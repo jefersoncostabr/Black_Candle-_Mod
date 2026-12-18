@@ -280,6 +280,7 @@ public class BlackCandleCrafting {
 			public void onTake(Player player, ItemStack carried) {
 				if (!specialOutput) {
 					super.onTake(player, carried);
+					awardEvilCraftingAdvancement(carried);
 					return;
 				}
 
@@ -309,6 +310,14 @@ public class BlackCandleCrafting {
 						}
 					}
 				}
+				awardEvilCraftingAdvancement(carried);
+			}
+
+			private void awardEvilCraftingAdvancement(ItemStack carried) {
+				if (!carried.isEmpty()
+						&& level.getBlockState(tablePos).is(Blocks.CRAFTING_TABLE)
+						&& BlackCandleConditions.hasLitBlackCandleAbove(level, tablePos))
+					BlackCandleAdvancements.awardEvilCrafting(player);
 			}
 		}
 	}

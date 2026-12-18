@@ -1,0 +1,32 @@
+{
+  "display": {
+    "background": "minecraft:block/stone",
+    "icon": {
+      "id": "minecraft:black_candle"
+    },
+    "title": {
+      "translate": "advancements.black_candle.place_black_candle.title"
+    },
+    "description": {
+      "translate": "advancements.black_candle.place_black_candle.descr"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "place_black_candle": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "minecraft:black_candle",
+          "state": {
+            "lit": "false"
+          }
+        }
+      }
+    }
+  }
+}

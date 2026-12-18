@@ -21,9 +21,11 @@ A regra compartilhada esta em `src/main/java/net/mcreator/whitherskull/BlackCand
 ## Ao adicionar ou alterar receitas
 
 - A existencia do helper nao aplica a regra automaticamente: conecte cada nova receita ao menu/estacao condicional correspondente.
+- A configuracao de build do mod fica em `mcreator.gradle`, que e aplicado por `build.gradle`. Ela valida `zombie_spawn.json` e converte as receitas condicionais; nao mova esse codigo para `build.gradle`.
 - Receitas de crafting sao criadas normalmente no MCreator e selecionadas por ID em `src/main/resources/conditional_crafting_recipes.json`. A tarefa `processResources` converte as receitas selecionadas para os serializadores condicionais na build, sem alterar o arquivo gerado pelo MCreator.
 - Consulte `docs/receitas-crafting-condicionais.md` ao alterar esse fluxo. Preserve a validacao na retirada e a selecao deterministica quando varias receitas condicionais corresponderem.
 - Receitas de blasting sao criadas normalmente no MCreator e selecionadas por ID em `src/main/resources/conditional_blasting_recipes.json`. A tarefa `processResources` converte as receitas selecionadas para `black_candle:conditional_blasting` na build, sem alterar o arquivo gerado pelo MCreator.
 - Nao troque o tipo das receitas selecionadas no JAR por `minecraft:blasting`, nem contorne a validacao da lista: isso permitiria processamento sem verificar a estacao.
 - Consulte `docs/receitas-blasting-condicionais.md` ao alterar esse fluxo.
 - Valide alteracoes Java com `.\gradlew.bat build`.
+- Se a build falhar ao validar `zombie_spawn.json` ou uma receita condicional, corrija a configuracao antes de instalar o JAR.

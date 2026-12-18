@@ -1,0 +1,23 @@
+{
+  "parent": "black_candle:black_candle_mod",
+  "display": {
+    "icon": {
+      "id": "minecraft:crafting_table"
+    },
+    "title": {
+      "translate": "advancements.black_candle.evil_crafting.title"
+    },
+    "description": {
+      "translate": "advancements.black_candle.evil_crafting.descr"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -63,6 +63,18 @@
           "src/main/resources/data/black_candle/advancement/recipes/end_crystal_rcp.json"
         ]
       }
+    },
+    {
+      "name": "BlackCandleMod",
+      "type": "achievement",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "black_candle_mod",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/advancement/black_candle_mod.json"
+        ]
+      }
     }
   ],
   "variable_elements": [],
@@ -70,13 +82,16 @@
   "tag_elements": {},
   "tab_element_order": {},
   "language_map": {
-    "en_us": {}
+    "en_us": {
+      "advancements.black_candle_mod.descr": "You play whith Devil!",
+      "advancements.black_candle_mod.title": "Black Candle Mod"
+    }
   },
   "metadata": {
     "files": [
-      "src/main/resources/META-INF/neoforge.mods.toml",
       "src/main/resources/pack.mcmeta",
-      "src/main/java/net/mcreator/whitherskull/BlackCandleMod.java"
+      "src/main/java/net/mcreator/whitherskull/BlackCandleMod.java",
+      "src/main/resources/META-INF/neoforge.mods.toml"
     ]
   },
   "foldersRoot": {

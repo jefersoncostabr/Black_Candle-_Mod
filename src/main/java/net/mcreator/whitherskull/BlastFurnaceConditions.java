@@ -18,6 +18,11 @@ public final class BlastFurnaceConditions {
 				&& BlackCandleConditions.isNightWithLitBlackCandleAbove(level, pos);
 	}
 
+	public static boolean advancementConditionSatisfied(Level level, BlockPos pos) {
+		return level.getBlockState(pos).is(Blocks.BLAST_FURNACE)
+				&& BlackCandleConditions.hasLitBlackCandleAbove(level, pos);
+	}
+
 	public static boolean isResultBlocked(Container container, int slot, ItemStack stack) {
 		if (slot != 2 || stack.isEmpty() || !(container instanceof AbstractFurnaceBlockEntity furnace))
 			return false;

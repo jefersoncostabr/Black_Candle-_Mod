@@ -1,1 +1,10 @@
-{}
+{
+  "advancements.black_candle_mod.title": "Black Candle Mod",
+  "advancements.black_candle_mod.descr": "Light a black candle and discover its power",
+  "advancements.black_candle.place_black_candle.title": "Light this and see what happens",
+  "advancements.black_candle.place_black_candle.descr": "Place an unlit black candle",
+  "advancements.black_candle.evil_furnace.title": "Evil Furnace",
+  "advancements.black_candle.evil_furnace.descr": "Smelt something in a blast furnace with a lit black candle above it",
+  "advancements.black_candle.evil_crafting.title": "Evil Crafting",
+  "advancements.black_candle.evil_crafting.descr": "Craft something at a crafting table with a lit black candle above it"
+}

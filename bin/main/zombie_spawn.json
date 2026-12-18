@@ -1,8 +1,8 @@
 {
   "scan_interval_seconds": 60,
   "spawn_interval_seconds": 60,
-  "player_activation_radius": 32,
-  "spawn_search_radius": 10,
-  "zombies_per_attempt": 6,
-  "max_light_level": 8
+  "player_activation_radius": 48,
+  "spawn_search_radius": 14,
+  "zombies_per_attempt": 5,
+  "max_light_level": 7
 }

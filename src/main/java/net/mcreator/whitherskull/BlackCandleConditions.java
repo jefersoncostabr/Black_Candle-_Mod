@@ -10,11 +10,15 @@ public final class BlackCandleConditions {
 	private BlackCandleConditions() {
 	}
 
-	public static boolean isNightWithLitBlackCandleAbove(Level level, BlockPos pos) {
-		long timeOfDay = Math.floorMod(level.getOverworldClockTime(), 24000L);
+	public static boolean hasLitBlackCandleAbove(Level level, BlockPos pos) {
 		var candle = level.getBlockState(pos.above());
 		return candle.is(Blocks.DYED_CANDLE.pick(DyeColor.BLACK))
-				&& candle.getValue(BlockStateProperties.LIT)
+				&& candle.getValue(BlockStateProperties.LIT);
+	}
+
+	public static boolean isNightWithLitBlackCandleAbove(Level level, BlockPos pos) {
+		long timeOfDay = Math.floorMod(level.getOverworldClockTime(), 24000L);
+		return hasLitBlackCandleAbove(level, pos)
 				&& timeOfDay >= 13000L && timeOfDay < 23000L;
 	}
 }
