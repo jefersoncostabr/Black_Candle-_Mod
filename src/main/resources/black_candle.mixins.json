@@ -6,8 +6,12 @@
   "mixins": [
     "AbstractFurnaceBlockEntityMixin",
     "AbstractFurnaceMenuMixin",
+    "EntityKiFireMixin",
     "SlotMixin",
     "VanillaContainerWrapperMixin"
+  ],
+  "client": [
+    "LevelExtractorKiFireMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.commands.Commands;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 @EventBusSubscriber(modid = BlackCandleMod.MODID)
 public final class BlackCandleZombieSpawner {
@@ -46,6 +48,7 @@ public final class BlackCandleZombieSpawner {
 	private static final int MAX_ZOMBIES_PER_ATTEMPT = 6;
 	private static final int DIAGNOSTIC_LOG_INTERVAL_TICKS = 200;
 	private static final String SPAWN_MESSAGE = "Apareceu o zumbi: Black Candle";
+	private static volatile boolean debugEnabled;
 	private static final Map<ServerLevel, Map<BlockPos, Long>> NEXT_ATTEMPT_TICKS = new WeakHashMap<>();
 	private static final Map<ServerLevel, Long> NEXT_SCAN_LOG_TICKS = new WeakHashMap<>();
 	private static final Map<ServerLevel, Map<BlockPos, Long>> NEXT_CANDLE_LOG_TICKS = new WeakHashMap<>();
@@ -53,6 +56,17 @@ public final class BlackCandleZombieSpawner {
 	private static boolean settingsLoadAttempted;
 
 	private BlackCandleZombieSpawner() {
+	}
+
+	@SubscribeEvent
+	public static void registerCommands(RegisterCommandsEvent event) {
+		event.getDispatcher().register(Commands.literal("debug")
+				.then(Commands.literal("zumbis").executes(context -> {
+					debugEnabled = !debugEnabled;
+					context.getSource().sendSuccess(() -> Component.literal(
+							"Debug de zumbis " + (debugEnabled ? "ativado" : "desativado") + "."), true);
+					return 1;
+				})));
 	}
 
 	@SubscribeEvent
@@ -117,7 +131,7 @@ public final class BlackCandleZombieSpawner {
 						continue;
 
 					boolean logCandle = shouldLogCandle(nextCandleLogTicks, candlePos, gameTime);
-					if (logCandle) {
+					if (logCandle && debugEnabled) {
 						BlackCandleMod.LOGGER.info(
 								"[ZombieSpawnDebug] lit black candle detected at {} near player {} in {}",
 								candlePos.toShortString(), player.getName().getString(), level.dimension());
@@ -126,14 +140,14 @@ public final class BlackCandleZombieSpawner {
 					}
 
 					if (!level.getGameRules().get(GameRules.SPAWN_MOBS)) {
-						if (logCandle)
+						if (logCandle && debugEnabled)
 							BlackCandleMod.LOGGER.info("[ZombieSpawnDebug] mob spawning is disabled by gamerule");
 						continue;
 					}
 
 					Long nextAttemptTick = nextAttemptTicks.get(candlePos);
 					if (nextAttemptTick != null) {
-						if (logCandle) {
+						if (logCandle && debugEnabled) {
 							BlackCandleMod.LOGGER.info("[ZombieSpawnDebug] candle {} is on cooldown for {} more ticks",
 									candlePos.toShortString(), nextAttemptTick - gameTime);
 						}
@@ -152,6 +166,8 @@ public final class BlackCandleZombieSpawner {
 	}
 
 	private static void sendDiagnosticMessage(ServerLevel level, BlockPos candlePos, SpawnSettings currentSettings, String text) {
+		if (!debugEnabled)
+			return;
 		int radiusSquared = currentSettings.playerActivationRadius() * currentSettings.playerActivationRadius();
 		Component message = Component.literal(text);
 		for (ServerPlayer player : level.players()) {
@@ -164,7 +180,7 @@ public final class BlackCandleZombieSpawner {
 
 	private static void spawnAroundCandle(ServerLevel level, BlockPos candlePos, SpawnSettings currentSettings) {
 		SpawnSearchResult result = findValidSpawnPositions(level, candlePos, currentSettings);
-		BlackCandleMod.LOGGER.info(
+		if (debugEnabled) BlackCandleMod.LOGGER.info(
 				"[ZombieSpawnDebug] candle {} search: valid={}, tooBright={}, invalidPlacement={}, invalidMobRules={}, obstructed={}, unloaded={}",
 				candlePos.toShortString(), result.validPositions().size(), result.tooBright(), result.invalidPlacement(),
 				result.invalidMobRules(), result.obstructed(), result.unloaded());
@@ -183,10 +199,10 @@ public final class BlackCandleZombieSpawner {
 			BlockPos spawnPos = validPositions.remove(index);
 			var zombie = EntityTypes.ZOMBIE.spawn(level, spawnPos, EntitySpawnReason.NATURAL);
 			if (zombie != null && zombie.isAddedToLevel() && !zombie.isRemoved()) {
-				BlackCandleMod.LOGGER.info("[ZombieSpawnDebug] zombie spawned at {}", spawnPos.toShortString());
+				if (debugEnabled) BlackCandleMod.LOGGER.info("[ZombieSpawnDebug] zombie spawned at {}", spawnPos.toShortString());
 				sendSpawnMessage(level, candlePos, spawnPos, currentSettings);
 			} else {
-				BlackCandleMod.LOGGER.warn("[ZombieSpawnDebug] zombie was not added to the world at {}", spawnPos.toShortString());
+				if (debugEnabled) BlackCandleMod.LOGGER.warn("[ZombieSpawnDebug] zombie was not added to the world at {}", spawnPos.toShortString());
 				sendDiagnosticMessage(level, candlePos, currentSettings,
 						"[Teste Black Candle] Falha ao adicionar zumbi em " + spawnPos.toShortString() + ".");
 			}
@@ -194,6 +210,8 @@ public final class BlackCandleZombieSpawner {
 	}
 
 	private static void sendSpawnMessage(ServerLevel level, BlockPos candlePos, BlockPos spawnPos, SpawnSettings currentSettings) {
+		if (!debugEnabled)
+			return;
 		double x = candlePos.getX() + 0.5;
 		double y = candlePos.getY() + 0.5;
 		double z = candlePos.getZ() + 0.5;
@@ -264,6 +282,8 @@ public final class BlackCandleZombieSpawner {
 	}
 
 	private static void logScannerStatus(ServerLevel level, long gameTime) {
+		if (!debugEnabled)
+			return;
 		long nextLogTick = NEXT_SCAN_LOG_TICKS.getOrDefault(level, Long.MIN_VALUE);
 		if (gameTime < nextLogTick)
 			return;
@@ -274,6 +294,8 @@ public final class BlackCandleZombieSpawner {
 	}
 
 	private static boolean shouldLogCandle(Map<BlockPos, Long> nextCandleLogTicks, BlockPos candlePos, long gameTime) {
+		if (!debugEnabled)
+			return false;
 		long nextLogTick = nextCandleLogTicks.getOrDefault(candlePos, Long.MIN_VALUE);
 		if (gameTime < nextLogTick)
 			return false;
@@ -289,7 +311,7 @@ public final class BlackCandleZombieSpawner {
 		settingsLoadAttempted = true;
 		try {
 			settings = loadSettings();
-			BlackCandleMod.LOGGER.info(
+			if (debugEnabled) BlackCandleMod.LOGGER.info(
 					"[ZombieSpawnDebug] config loaded: scan={} ticks, cooldown={} ticks, playerRadius={}, searchRadius={}, maxLight={}, count={}",
 					settings.scanIntervalTicks(), settings.spawnIntervalTicks(), settings.playerActivationRadius(),
 					settings.spawnSearchRadius(), settings.maxLightLevel(), settings.zombiesPerAttempt());

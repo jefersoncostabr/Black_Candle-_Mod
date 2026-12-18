@@ -1,0 +1,91 @@
+package net.mcreator.whitherskull;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+
+public final class KiFireConfig {
+	private static final String RESOURCE = "/ki_fire.json";
+	private static final Settings DEFAULTS = new Settings(60, 3, 20, 20, true, 0.2);
+	private static volatile Settings settings;
+
+	private KiFireConfig() {
+	}
+
+	public static Settings get() {
+		Settings current = settings;
+		if (current != null)
+			return current;
+		synchronized (KiFireConfig.class) {
+			if (settings == null)
+				settings = load();
+			return settings;
+		}
+	}
+
+	private static Settings load() {
+		try (InputStream input = KiFireConfig.class.getResourceAsStream(RESOURCE)) {
+			if (input == null)
+				throw new IOException("Missing " + RESOURCE);
+			try (InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+				JsonElement root = JsonParser.parseReader(reader);
+				if (!root.isJsonObject())
+					throw new IllegalArgumentException("The root value must be a JSON object");
+				JsonObject json = root.getAsJsonObject();
+				Settings loaded = new Settings(
+						readInteger(json, "fire_duration_seconds", 1, 3600),
+						readInteger(json, "jump_presses_to_activate", 1, 10),
+						readInteger(json, "jump_hold_ticks", 1, 1200),
+						readInteger(json, "crouch_hold_ticks", 1, 1200),
+						readBoolean(json, "auto_sprint"),
+						readDecimal(json, "sprint_speed_bonus", 0.0, 2.0));
+				BlackCandleMod.LOGGER.info("Ki fire config loaded: duration={}s, crouchHold={} ticks, autoSprint={}, speedBonus={}",
+						loaded.fireDurationSeconds(), loaded.crouchHoldTicks(), loaded.autoSprint(), loaded.sprintSpeedBonus());
+				return loaded;
+			}
+		} catch (IOException | JsonParseException | IllegalArgumentException exception) {
+			BlackCandleMod.LOGGER.error("Failed to load " + RESOURCE + "; using default Ki fire settings", exception);
+			return DEFAULTS;
+		}
+	}
+
+	private static int readInteger(JsonObject json, String key, int minimum, int maximum) {
+		JsonElement element = json.get(key);
+		if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber())
+			throw new IllegalArgumentException("Expected integer setting '" + key + "'");
+		double value = element.getAsDouble();
+		if (!Double.isFinite(value) || value != Math.rint(value) || value < minimum || value > maximum)
+			throw new IllegalArgumentException("Setting '" + key + "' must be an integer from " + minimum + " to " + maximum);
+		return (int) value;
+	}
+
+	private static boolean readBoolean(JsonObject json, String key) {
+		JsonElement element = json.get(key);
+		if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isBoolean())
+			throw new IllegalArgumentException("Expected boolean setting '" + key + "'");
+		return element.getAsBoolean();
+	}
+
+	private static double readDecimal(JsonObject json, String key, double minimum, double maximum) {
+		JsonElement element = json.get(key);
+		if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber())
+			throw new IllegalArgumentException("Expected number setting '" + key + "'");
+		double value = element.getAsDouble();
+		if (!Double.isFinite(value) || value < minimum || value > maximum)
+			throw new IllegalArgumentException("Setting '" + key + "' must be a number from " + minimum + " to " + maximum);
+		return value;
+	}
+
+	public record Settings(int fireDurationSeconds, int jumpPressesToActivate, int jumpHoldTicks,
+			int crouchHoldTicks, boolean autoSprint, double sprintSpeedBonus) {
+		public int fireDurationTicks() {
+			return fireDurationSeconds * 20;
+		}
+	}
+}

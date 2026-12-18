@@ -1,0 +1,8 @@
+{
+  "fire_duration_seconds": 20,
+  "jump_presses_to_activate": 3,
+  "jump_hold_ticks": 20,
+  "crouch_hold_ticks": 20,
+  "auto_sprint": true,
+  "sprint_speed_bonus": 0.2
+}

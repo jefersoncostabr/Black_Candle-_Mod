@@ -5,6 +5,21 @@ def conditionalBlastingRecipesFile = layout.projectDirectory.file('src/main/reso
 def conditionalCraftingRecipesFile = layout.projectDirectory.file('src/main/resources/conditional_crafting_recipes.json')
 def zombieSpawnFile = layout.projectDirectory.file('src/main/resources/zombie_spawn.json')
 def resourceDirectory = layout.projectDirectory.dir('src/main/resources')
+def appDataRoaming = System.getenv('APPDATA') ?: new File(System.getProperty('user.home'), 'AppData/Roaming').absolutePath
+def gameModsDirectory = new File(appDataRoaming, '.minecraft/instances/Flower_ina_Hurricane/mods')
+def builtModJar = tasks.named('jar').get().archiveFile.get().asFile
+
+tasks.named('build') {
+    doLast {
+        if (!builtModJar.isFile()) {
+            throw new GradleException("Built mod JAR not found: ${builtModJar}")
+        }
+        java.nio.file.Files.createDirectories(gameModsDirectory.toPath())
+        java.nio.file.Files.copy(builtModJar.toPath(), gameModsDirectory.toPath().resolve(builtModJar.name),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        println("Copied ${builtModJar.name} to ${gameModsDirectory}")
+    }
+}
 
 tasks.named('processResources') {
     inputs.files(conditionalBlastingRecipesFile, conditionalCraftingRecipesFile, zombieSpawnFile)
