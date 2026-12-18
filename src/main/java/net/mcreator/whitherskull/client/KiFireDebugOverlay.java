@@ -29,12 +29,12 @@ public final class KiFireDebugOverlay {
 
 		JumpGesture gesture = KiFireInput.gesture();
 		int presses = gesture.ticksUntilGestureExpires() > 0 || gesture.activated() ? gesture.presses() : 0;
-		String state = KiFire.isVisible(minecraft.player) ? "FOGO VISUAL ATIVO" : "AGUARDANDO ACOES";
+		String state = KiFire.isVisible(minecraft.player) ? "BLACKFIRE ATIVO" : "AGUARDANDO ACOES";
 		var graphics = event.getGuiGraphics();
 		int x = 8;
 		int y = 8;
 		int color = 0xFFFFA040;
-		graphics.text(minecraft.font, Component.literal("DEBUG FOGO | " + state), x, y, color, true);
+		graphics.text(minecraft.font, Component.literal("DEBUG BLACKFIRE | " + state), x, y, color, true);
 		graphics.text(minecraft.font, Component.literal("Pulo antigo (INATIVO): "
 				+ (KiFireInput.isJumpDown() ? "PRESSIONADA" : "solta")),
 				x, y + 11, 0xFFFFFFFF, true);

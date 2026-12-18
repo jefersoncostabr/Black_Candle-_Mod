@@ -7,6 +7,7 @@
     "AbstractFurnaceBlockEntityMixin",
     "AbstractFurnaceMenuMixin",
     "EntityKiFireMixin",
+    "LivingEntityBlackfireJumpMixin",
     "SlotMixin",
     "VanillaContainerWrapperMixin"
   ],

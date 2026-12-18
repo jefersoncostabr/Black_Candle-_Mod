@@ -12,7 +12,7 @@ import com.google.gson.JsonParser;
 
 public final class KiFireConfig {
 	private static final String RESOURCE = "/ki_fire.json";
-	private static final Settings DEFAULTS = new Settings(60, 3, 20, 20, true, 0.2);
+	private static final Settings DEFAULTS = new Settings(60, 3, 20, 20, true, 0.2, 1.0);
 	private static volatile Settings settings;
 
 	private KiFireConfig() {
@@ -44,9 +44,11 @@ public final class KiFireConfig {
 						readInteger(json, "jump_hold_ticks", 1, 1200),
 						readInteger(json, "crouch_hold_ticks", 1, 1200),
 						readBoolean(json, "auto_sprint"),
-						readDecimal(json, "sprint_speed_bonus", 0.0, 2.0));
-				BlackCandleMod.LOGGER.info("Ki fire config loaded: duration={}s, crouchHold={} ticks, autoSprint={}, speedBonus={}",
-						loaded.fireDurationSeconds(), loaded.crouchHoldTicks(), loaded.autoSprint(), loaded.sprintSpeedBonus());
+						readDecimal(json, "sprint_speed_bonus", 0.0, 2.0),
+						readDecimal(json, "jump_height_bonus_blocks", 0.0, 10.0));
+				BlackCandleMod.LOGGER.info("Blackfire config loaded: duration={}s, crouchHold={} ticks, autoSprint={}, speedBonus={}, jumpHeightBonus={} blocks",
+						loaded.fireDurationSeconds(), loaded.crouchHoldTicks(), loaded.autoSprint(),
+						loaded.sprintSpeedBonus(), loaded.jumpHeightBonusBlocks());
 				return loaded;
 			}
 		} catch (IOException | JsonParseException | IllegalArgumentException exception) {
@@ -83,7 +85,7 @@ public final class KiFireConfig {
 	}
 
 	public record Settings(int fireDurationSeconds, int jumpPressesToActivate, int jumpHoldTicks,
-			int crouchHoldTicks, boolean autoSprint, double sprintSpeedBonus) {
+			int crouchHoldTicks, boolean autoSprint, double sprintSpeedBonus, double jumpHeightBonusBlocks) {
 		public int fireDurationTicks() {
 			return fireDurationSeconds * 20;
 		}

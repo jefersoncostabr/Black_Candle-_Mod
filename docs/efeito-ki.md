@@ -1,4 +1,4 @@
-# Efeito Ki
+# Blackfire
 
 ## Ativação atual por ações
 
@@ -22,6 +22,7 @@ Edite `src/main/resources/ki_fire.json` e gere uma nova build do mod. Os valores
 - `crouch_hold_ticks`: tempo que deve permanecer agachado (de 1 a 1200 ticks; 20 ticks equivalem a um segundo).
 - `auto_sprint`: mantém a corrida ativada enquanto o fogo estiver ativo (padrão: `true`).
 - `sprint_speed_bonus`: bônus multiplicativo adicional da velocidade base de movimento durante o fogo, de `0.0` a `2.0`; `0.4` significa +40%. O mesmo valor é aplicado como exaustão extra por bloco percorrido enquanto corre (padrão: `0.2`).
+- `jump_height_bonus_blocks`: altura adicional do pulo em blocos enquanto Blackfire estiver ativo (de `0.0` a `10.0`; padrão: `1.0`).
 - `jump_presses_to_activate` e `jump_hold_ticks`: opções antigas mantidas enquanto o código legado aguarda remoção; não afetam a ativação atual.
 
 Se o JSON estiver ausente, inválido ou fora dos limites, os valores padrão são usados e o problema é registrado no log.

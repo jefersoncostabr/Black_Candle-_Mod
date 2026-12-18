@@ -2,7 +2,7 @@
 
 Este documento reúne os debugs disponíveis no mod, como ativá-los e o que cada um exibe. Os debugs observam as mecânicas; ativá-los não é necessário para que funcionem.
 
-## Debug do fogo Ki
+## Debug Blackfire
 
 Ative ou desative o painel na sua tela com:
 
