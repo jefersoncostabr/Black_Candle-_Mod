@@ -5,5 +5,6 @@
   "crouch_hold_ticks": 20,
   "auto_sprint": true,
   "sprint_speed_bonus": 0.4,
-  "jump_height_bonus_blocks": 1.0
+  "jump_height_bonus_blocks": 1.0,
+  "knockback_bonus_levels": 1
 }

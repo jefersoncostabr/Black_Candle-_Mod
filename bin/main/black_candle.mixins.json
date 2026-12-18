@@ -8,6 +8,8 @@
     "AbstractFurnaceMenuMixin",
     "EntityKiFireMixin",
     "LivingEntityBlackfireJumpMixin",
+    "PlayerBlackfireKnockbackMixin",
+    "PlayerBlackfireExhaustionMixin",
     "SlotMixin",
     "VanillaContainerWrapperMixin"
   ],

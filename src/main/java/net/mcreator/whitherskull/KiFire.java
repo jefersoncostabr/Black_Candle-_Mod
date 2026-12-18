@@ -87,7 +87,6 @@ public final class KiFire {
 				KiFireConfig.Settings settings = KiFireConfig.get();
 				applySprintBuff(player, settings);
 				maintainSprintJumpSpeed(player, settings);
-				applySprintExhaustion(player, settings);
 				if (!state.held())
 					entry.setValue(new State(false, state.remainingTicks() - 1));
 			}
@@ -116,9 +115,8 @@ public final class KiFire {
 	}
 
 	private static void maintainSprintJumpSpeed(ServerPlayer player, KiFireConfig.Settings settings) {
-		boolean specialSprint = player.isSprinting() && settings.sprintSpeedBonus() > 0.0
-				&& player.getFoodData().getFoodLevel() >= 3;
-		if (!specialSprint) {
+		boolean blackfireSprint = player.isSprinting() && settings.sprintSpeedBonus() > 0.0;
+		if (!blackfireSprint) {
 			LAST_GROUND_SPRINT_SPEED.remove(player);
 			return;
 		}
@@ -136,15 +134,6 @@ public final class KiFire {
 			double scale = groundSpeed / currentSpeed;
 			player.setDeltaMovement(movement.x * scale, movement.y, movement.z * scale);
 		}
-	}
-
-	private static void applySprintExhaustion(ServerPlayer player, KiFireConfig.Settings settings) {
-		if (!player.isSprinting() || settings.sprintSpeedBonus() <= 0.0
-				|| player.getFoodData().getFoodLevel() < 3)
-			return;
-		double distanceMoved = player.getDeltaMovement().horizontalDistance();
-		if (distanceMoved > 0.0)
-			player.causeFoodExhaustion((float) (settings.sprintSpeedBonus() * distanceMoved));
 	}
 
 	private static void removeSprintSpeedBonus(ServerPlayer player) {
