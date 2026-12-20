@@ -5,15 +5,19 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -24,7 +28,10 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -42,6 +49,9 @@ public final class KiFire {
 	public static final boolean LEGACY_JUMP_ACTIVATION_ENABLED = false;
 	private static final Identifier ATTACHMENT_ID = Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "ki_fire");
 	private static final Identifier SPRINT_SPEED_MODIFIER_ID = Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "ki_fire_sprint_speed");
+	private static final TagKey<Block> BLACKFIRE_PLANTS = BlockTags.create(
+			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "blackfire_plants"));
+	private static final int PLANT_BREAK_RADIUS = 2;
 	private static final AttachmentType<Boolean> FIRE = AttachmentType.builder(() -> false)
 			.sync(ByteBufCodecs.BOOL).build();
 	private static final Map<ServerPlayer, State> ACTIVE = new IdentityHashMap<>();
@@ -108,12 +118,34 @@ public final class KiFire {
 				if (!state.held())
 					entry.setValue(new State(false, state.remainingTicks() - 1));
 			}
+			breakNearbyPlants(player);
 			playBlackfireSound(player);
 		}
 
 		for (var level : event.getServer().getAllLevels()) {
 			for (ServerPlayer player : level.players())
 				updateActionGesture(player);
+		}
+	}
+
+	private static void breakNearbyPlants(ServerPlayer player) {
+		ServerLevel level = (ServerLevel) player.level();
+		BlockPos feet = player.blockPosition();
+		for (int dx = -PLANT_BREAK_RADIUS; dx <= PLANT_BREAK_RADIUS; dx++) {
+			for (int dz = -PLANT_BREAK_RADIUS; dz <= PLANT_BREAK_RADIUS; dz++) {
+				if (dx * dx + dz * dz > PLANT_BREAK_RADIUS * PLANT_BREAK_RADIUS)
+					continue;
+				BlockPos pos = feet.offset(dx, 0, dz);
+				if (!level.hasChunkAt(pos) || !level.mayInteract(player, pos))
+					continue;
+				BlockState state = level.getBlockState(pos);
+				if (state.is(BLACKFIRE_PLANTS) && player.gameMode.destroyBlock(pos)
+						&& !level.getBlockState(pos).equals(state)) {
+					// Vanilla sends this effect to nearby players except the player breaking the block.
+					player.connection.send(new ClientboundLevelEventPacket(
+							LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(state), false));
+				}
+			}
 		}
 	}
 

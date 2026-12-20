@@ -10,6 +10,8 @@ A mecânica lê as ações de jogo recebidas pelo servidor, sem consultar direta
 
 Mantenha uma vela preta vanilla na mão esquerda durante toda a sequência e enquanto Blackfire estiver ativo. Se soltar Agachar antes do tempo ou tirar a vela do offhand, a sequência é cancelada; se tirar a vela durante o efeito, Blackfire termina imediatamente. O efeito exibe a animação de fogo do Minecraft e reproduz o crepitar periodicamente. O fogo visual não causa dano, e o dano do tipo `ON_FIRE` é cancelado enquanto Blackfire estiver ativo; outras fontes de dano não são bloqueadas automaticamente. Água ou chuva apagam o efeito. Abrir uma tela ou perder o foco não substitui as ações de jogo dessa sequência.
 
+O Blackfire usa as texturas de fogo carregadas pelo Minecraft em um atlas separado, com 1 tick por quadro, em primeira e terceira pessoa. As texturas de fogo comum e fogo das almas no atlas de blocos ficam em 2 ticks por quadro; outras animações permanecem inalteradas. O mod preserva a opção de interpolação das texturas.
+
 ## Controle
 
 O servidor detecta as ações **Pulo** e **Agachar** enviadas pelo jogo. Para usar um controle, o mod de controle precisa encaminhar esses comandos de jogo; não é necessário mapear a sequência a uma tecla específica deste mod.
@@ -34,6 +36,14 @@ Edite `src/main/resources/blackfire.json` e gere uma nova build do mod. Os valor
 Se o JSON estiver ausente, inválido ou fora dos limites, os valores padrão internos são usados e o problema é registrado no log. Esses valores podem ser diferentes dos configurados no JSON: por exemplo, a duração interna é de 60 segundos e o bônus de velocidade é `0.2`, enquanto o arquivo atual define 20 segundos e `0.4`.
 
 Com menos de 3 pontos de fome, o bônus especial de velocidade e todas as exaustões extras do Blackfire ficam suspensos; os custos normais do Minecraft continuam. A corrida normal continua disponível enquanto o fogo estiver ativo. Ao saltar correndo durante Blackfire, o mod preserva a velocidade horizontal alcançada no chão, inclusive quando a fome está baixa e só a corrida normal está ativa.
+
+## Quebra de plantas
+
+Enquanto Blackfire estiver ativo, o jogador quebra automaticamente plantas no nível dos pés em uma área circular de raio 2 blocos, incluindo a posição do jogador e as diagonais próximas. São 13 posições em uma grade de 5×5; as posições fora do raio não são afetadas. O efeito atua mesmo se o jogador estiver parado e não quebra o bloco de terra ou grama sob seus pés.
+
+São atingidas plantas em qualquer estágio, incluindo folhas caídas (`leaf_litter`) em todas as quantidades e orientações, gramas, arbusto vermelho (`red_shrub`), plantações, mudas, flores, cana-de-açúcar, cactos, bambu, abóboras e melancias. As folhas de árvores não são atingidas. As plantas elegíveis estão na tag `black_candle:blackfire_plants`; ela inclui a tag `minecraft:crops` e, quando disponível, `c:crops` para plantações de outros mods.
+
+A quebra usa a mecânica normal do jogador: respeita o modo de jogo, proteções e eventos de quebra, usa a ferramenta da mão principal para os drops e desgaste e reproduz o som de quebra da planta. Assim, os itens dependem das regras normais da planta e da ferramenta; no criativo, por exemplo, não são gerados drops normais. Plantas com mais de um bloco também podem perder partes que dependem do bloco quebrado.
 
 ## Extensões e teleporte defensivo
 

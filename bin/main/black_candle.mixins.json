@@ -15,6 +15,10 @@
   ],
   "client": [
     "AbstractClientPlayerBlackfireFovMixin",
+    "BlackfireAnimationStateMixin",
+    "BlackfireFlameRendererMixin",
+    "BlackfireScreenEffectRendererMixin",
+    "BlackfireSpriteContentsMixin",
     "EntityBlackfireFlameMixin",
     "LocalPlayerKiFireSprintMixin"
   ],
