@@ -30,8 +30,13 @@ Edite `src/main/resources/blackfire.json` e gere uma nova build do mod. Os valor
 - `sprint_speed_bonus`: bônus multiplicativo adicional da velocidade base de movimento durante o fogo, de `0.0` a `2.0`; `0.4` significa +40%. Enquanto Blackfire estiver ativo, cada custo normal de exaustão é multiplicado por `1 + bônus`: com `0.4`, o custo total fica em `1.4×` o normal. Isso acompanha proporcionalmente a exaustão normal de corrida, pulos e ataques; não adiciona uma quantidade fixa por ação.
 - `jump_height_bonus_blocks`: altura adicional do pulo em blocos enquanto Blackfire estiver ativo (de `0.0` a `10.0`; padrão: `1.0`).
 - `knockback_bonus_levels`: níveis de knockback somados aos ataques enquanto Blackfire estiver ativo, inclusive desarmado (de `0` a `10`; padrão: `1`). O valor soma ao knockback da arma.
+- `fire_visual_scale`: escala visual das chamas em terceira pessoa (de `0.1` a `3.0`; padrão: `1.3`). A altura usa o valor configurado e a largura usa seu quadrado, para realçar as laterais: com `1.3`, a altura é `1.3×` e a largura `1.69×` o tamanho original. Use `1.0` para o tamanho original.
+- `fire_first_person_scale`: escala visual das chamas em primeira pessoa (de `0.1` a `3.0`; padrão: `0.8`, ou 80% do tamanho original). Use `1.0` para o tamanho original.
+
 - Durante Blackfire, o jogador recebe o equivalente a **Queda Suave I**. Esse nível é somado à proteção contra queda que ele já tiver; sem proteção, o total é nível I.
 - `jump_presses_to_activate` e `jump_hold_ticks`: opções antigas mantidas enquanto o código legado aguarda remoção; não afetam a ativação atual.
+
+Essas opções visuais não alteram os efeitos do Blackfire nem o fogo normal. Se alguma estiver ausente ou inválida, somente ela volta ao padrão e o problema é registrado no log.
 
 Se o JSON estiver ausente, inválido ou fora dos limites, os valores padrão internos são usados e o problema é registrado no log. Esses valores podem ser diferentes dos configurados no JSON: por exemplo, a duração interna é de 60 segundos e o bônus de velocidade é `0.2`, enquanto o arquivo atual define 20 segundos e `0.4`.
 

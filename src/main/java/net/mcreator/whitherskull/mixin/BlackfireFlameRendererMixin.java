@@ -2,7 +2,9 @@ package net.mcreator.whitherskull.mixin;
 
 import java.util.List;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.mcreator.whitherskull.KiFireConfig;
 import net.mcreator.whitherskull.client.BlackfireVisuals;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FlameFeatureRenderer;
@@ -30,6 +32,10 @@ public abstract class BlackfireFlameRendererMixin extends RenderTypeFeatureRende
 			buffer = getVertexBuilder(RenderTypes.entityCutoutCull(BlackfireVisuals.ATLAS_TEXTURE));
 			fire0 = context.atlasManager().get(BlackfireVisuals.FIRE_0);
 			fire1 = context.atlasManager().get(BlackfireVisuals.FIRE_1);
+			PoseStack.Pose pose = submit.pose().copy();
+			float scale = (float) KiFireConfig.get().fireVisualScale();
+			pose.scale(scale * scale, scale, scale * scale);
+			submit = new FlameFeatureRenderer.Submit(pose, submit.entityRenderState(), submit.rotation());
 		} else {
 			buffer = getVertexBuilder(RenderTypes.entityCutoutCull(TextureAtlas.LOCATION_BLOCKS));
 		}
