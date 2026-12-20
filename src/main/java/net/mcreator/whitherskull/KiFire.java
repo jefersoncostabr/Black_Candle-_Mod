@@ -3,19 +3,27 @@ package net.mcreator.whitherskull;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -39,6 +47,7 @@ public final class KiFire {
 	private static final Map<ServerPlayer, State> ACTIVE = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, ActionGesture> ACTION_GESTURES = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, Double> LAST_GROUND_SPRINT_SPEED = new IdentityHashMap<>();
+	private static final Map<ServerPlayer, Integer> FIRE_SOUND_COOLDOWN = new IdentityHashMap<>();
 
 	private KiFire() {
 	}
@@ -75,21 +84,31 @@ public final class KiFire {
 			State state = entry.getValue();
 			boolean wet = player.isInWaterOrRain();
 			if (player.isRemoved() || !player.isAlive() || player.isSpectator()
-					|| (wet && !player.isOnFire()) || (!state.held() && state.remainingTicks() <= 1)) {
-				player.removeData(FIRE);
-				player.setRemainingFireTicks(0);
-				removeSprintSpeedBonus(player);
-				LAST_GROUND_SPRINT_SPEED.remove(player);
+					|| !hasBlackCandleInOffhand(player) || wet) {
+				stopBlackfire(player);
 				iterator.remove();
+			} else if (!state.held() && state.remainingTicks() <= 1) {
+				KiFireConfig.Settings settings = KiFireConfig.get();
+				KiFireDebug.log(player, "Blackfire timer expired; checking rotten flesh, extension="
+						+ settings.rottenFleshExtensionSeconds() + "s");
+				if (tryExtendBlackfire(player, settings)) {
+					state = new State(false, settings.rottenFleshExtensionSeconds() * 20);
+					entry.setValue(state);
+				} else {
+					stopBlackfire(player);
+					iterator.remove();
+					continue;
+				}
+				applySprintBuff(player, settings);
+				maintainSprintJumpSpeed(player, settings);
 			} else {
-				if (!wet)
-					player.setRemainingFireTicks(20);
 				KiFireConfig.Settings settings = KiFireConfig.get();
 				applySprintBuff(player, settings);
 				maintainSprintJumpSpeed(player, settings);
 				if (!state.held())
 					entry.setValue(new State(false, state.remainingTicks() - 1));
 			}
+			playBlackfireSound(player);
 		}
 
 		for (var level : event.getServer().getAllLevels()) {
@@ -142,6 +161,117 @@ public final class KiFire {
 			movementSpeed.removeModifier(SPRINT_SPEED_MODIFIER_ID);
 	}
 
+	private static void playBlackfireSound(ServerPlayer player) {
+		int cooldown = FIRE_SOUND_COOLDOWN.getOrDefault(player, 0);
+		if (cooldown > 0) {
+			FIRE_SOUND_COOLDOWN.put(player, cooldown - 1);
+			return;
+		}
+
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 0.65F,
+				0.9F + player.getRandom().nextFloat() * 0.2F);
+		FIRE_SOUND_COOLDOWN.put(player, 40);
+	}
+
+	private static boolean tryExtendBlackfire(ServerPlayer player, KiFireConfig.Settings settings) {
+		int extensionTicks = settings.rottenFleshExtensionSeconds() * 20;
+		if (extensionTicks <= 0) {
+			KiFireDebug.error(player, "Extension skipped: rotten_flesh_extension_seconds is 0");
+			return false;
+		}
+		int slot = findInventorySlot(player, Items.ROTTEN_FLESH);
+		if (slot < 0) {
+			KiFireDebug.error(player, "Extension failed: no rotten flesh in inventory");
+			return false;
+		}
+
+		player.getInventory().removeItem(slot, 1);
+		player.getInventory().setChanged();
+		KiFireDebug.log(player, "Consumed 1 rotten flesh without eating; Blackfire extended by "
+				+ settings.rottenFleshExtensionSeconds() + "s");
+		return true;
+	}
+
+	public static boolean debugTestRottenFlesh(ServerPlayer player) {
+		State state = ACTIVE.get(player);
+		if (state != null && state.held()) {
+			KiFireDebug.error(player, "Rotten flesh test failed: Blackfire has no running timer");
+			return false;
+		}
+		KiFireConfig.Settings settings = KiFireConfig.get();
+		if (!tryExtendBlackfire(player, settings))
+			return false;
+		int extensionTicks = settings.rottenFleshExtensionSeconds() * 20;
+		if (state == null) {
+			ACTIVE.put(player, new State(false, extensionTicks));
+			KiFireDebug.log(player, "Test started temporary Blackfire for "
+					+ settings.rottenFleshExtensionSeconds() + "s");
+		} else {
+			ACTIVE.put(player, new State(false, state.remainingTicks() + extensionTicks));
+			KiFireDebug.log(player, "Rotten flesh test passed; added "
+					+ settings.rottenFleshExtensionSeconds() + "s");
+		}
+		player.setData(FIRE, true);
+		applySprintBuff(player, settings);
+		return true;
+	}
+
+	public static boolean debugTestEnderPearl(ServerPlayer player) {
+		if (!KiFireConfig.get().enderPearlEscapeEnabled()) {
+			KiFireDebug.error(player, "Ender pearl test failed: escape is disabled in blackfire.json");
+			return false;
+		}
+		if (findInventorySlot(player, Items.ENDER_PEARL) < 0) {
+			KiFireDebug.error(player, "Ender pearl test failed: no ender pearl in inventory");
+			return false;
+		}
+
+		LivingEntity attacker = player.level().getEntitiesOfClass(LivingEntity.class,
+				player.getBoundingBox().inflate(8.0), candidate -> candidate != player && candidate.isAlive())
+				.stream().min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+		if (attacker == null) {
+			KiFireDebug.error(player, "Ender pearl test failed: no living entity within 8 blocks");
+			return false;
+		}
+
+		boolean temporaryBlackfire = !ACTIVE.containsKey(player);
+		if (temporaryBlackfire) {
+			ACTIVE.put(player, new State(false, 20));
+			player.setData(FIRE, true);
+		}
+		KiFireDebug.log(player, "Starting synthetic 1-point hit from nearby " + attacker.getType()
+				+ " to verify teleport and damage cancellation");
+		float healthBefore = player.getHealth();
+		try {
+			player.hurt(player.damageSources().mobAttack(attacker), 1.0F);
+		} finally {
+			if (temporaryBlackfire) {
+				ACTIVE.remove(player);
+				stopBlackfire(player);
+			}
+		}
+		KiFireDebug.log(player, "Synthetic hit finished; health before=" + healthBefore
+				+ ", after=" + player.getHealth());
+		return true;
+	}
+
+	private static int findInventorySlot(Player player, Item item) {
+		var inventory = player.getInventory();
+		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+			if (inventory.getItem(slot).is(item))
+				return slot;
+		}
+		return -1;
+	}
+
+	private static void stopBlackfire(ServerPlayer player) {
+		player.removeData(FIRE);
+		removeSprintSpeedBonus(player);
+		LAST_GROUND_SPRINT_SPEED.remove(player);
+		FIRE_SOUND_COOLDOWN.remove(player);
+	}
+
 	private static void updateActionGesture(ServerPlayer player) {
 		if (!player.isAlive() || player.isSpectator()) {
 			ACTION_GESTURES.remove(player);
@@ -182,8 +312,15 @@ public final class KiFire {
 			}
 			case WAIT_FOR_STAND -> {
 				if (!crouch && !player.isCrouching()) {
-					ACTIVE.put(player, new State(false, KiFireConfig.get().fireDurationTicks()));
-					player.setData(FIRE, true);
+					KiFireConfig.Settings settings = KiFireConfig.get();
+					if (player.getFoodData().getFoodLevel() > 0) {
+						player.causeFoodExhaustion((float) settings.activationExhaustion());
+						ACTIVE.put(player, new State(false, settings.fireDurationTicks()));
+						player.setData(FIRE, true);
+						KiFireDebug.log(player, "Blackfire activated for " + settings.fireDurationSeconds() + "s");
+					} else {
+						KiFireDebug.log(player, "Blackfire activation refused: food level is 0");
+					}
 					gesture.reset();
 				}
 			}
@@ -199,9 +336,73 @@ public final class KiFire {
 
 	@SubscribeEvent
 	public static void preventKiFireDamage(LivingIncomingDamageEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player && ACTIVE.containsKey(player)
-				&& event.getSource().is(DamageTypes.ON_FIRE))
+		if (!(event.getEntity() instanceof ServerPlayer player))
+			return;
+		if (!KiFire.isVisible(player)) {
+			KiFireDebug.error(player, "Incoming damage ignored: Blackfire effect flag is not active");
+			return;
+		}
+		if (event.getSource().is(DamageTypes.ON_FIRE)) {
 			event.setCanceled(true);
+			KiFireDebug.log(player, "Canceled fire damage while Blackfire is active");
+			return;
+		}
+
+		KiFireConfig.Settings settings = KiFireConfig.get();
+		if (!settings.enderPearlEscapeEnabled()) {
+			KiFireDebug.error(player, "Pearl escape skipped: ender_pearl_escape_enabled is false");
+			return;
+		}
+		if (event.getAmount() <= 0.0F) {
+			KiFireDebug.error(player, "Pearl escape skipped: incoming damage is not positive");
+			return;
+		}
+		if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) {
+			KiFireDebug.error(player, "Pearl escape skipped: damage source has no living attacker (source entity="
+					+ event.getSource().getEntity() + ")");
+			return;
+		}
+		KiFireDebug.log(player, "Incoming damage from living attacker " + attacker.getType()
+				+ "; amount=" + event.getAmount());
+
+		int pearlSlot = findInventorySlot(player, Items.ENDER_PEARL);
+		if (pearlSlot < 0) {
+			KiFireDebug.error(player, "Pearl escape failed: no ender pearl in inventory");
+			return;
+		}
+
+		Vec3 look = attacker.getLookAngle();
+		Vec3 horizontalLook = new Vec3(look.x, 0.0, look.z);
+		if (horizontalLook.lengthSqr() < 1.0E-6) {
+			float yawRadians = attacker.getYRot() * ((float) Math.PI / 180.0F);
+			horizontalLook = new Vec3(-Math.sin(yawRadians), 0.0, Math.cos(yawRadians));
+		} else {
+			horizontalLook = horizontalLook.normalize();
+		}
+		double distance = (attacker.getBbWidth() + player.getBbWidth()) * 0.5
+				+ settings.enderPearlEscapeExtraDistanceBlocks();
+		Vec3 destination = attacker.position().subtract(horizontalLook.scale(distance));
+		ServerLevel level = (ServerLevel) player.level();
+		Vec3 origin = player.position();
+		double dxToAttacker = attacker.getX() - destination.x;
+		double dzToAttacker = attacker.getZ() - destination.z;
+		float facingYaw = (float) Math.toDegrees(Math.atan2(-dxToAttacker, dzToAttacker));
+		boolean teleported = player.teleportTo((ServerLevel) player.level(), destination.x, attacker.getY(), destination.z,
+				Set.of(), facingYaw, player.getXRot(), false);
+		if (teleported) {
+			level.playSound(null, origin.x, origin.y, origin.z,
+					SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
+			level.playSound(null, destination.x, attacker.getY(), destination.z,
+					SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
+			player.getInventory().removeItem(pearlSlot, 1);
+			player.getInventory().setChanged();
+			event.setCanceled(true);
+			KiFireDebug.log(player, "Pearl escape succeeded; teleported behind attacker to "
+					+ destination.x + ", " + attacker.getY() + ", " + destination.z
+					+ "; consumed 1 pearl and canceled incoming damage");
+		} else {
+			KiFireDebug.error(player, "Pearl escape failed: teleportTo returned false; pearl not consumed");
+		}
 	}
 
 	@SubscribeEvent
@@ -210,8 +411,8 @@ public final class KiFire {
 			ACTIVE.remove(player);
 			ACTION_GESTURES.remove(player);
 			LAST_GROUND_SPRINT_SPEED.remove(player);
+			FIRE_SOUND_COOLDOWN.remove(player);
 			player.removeData(FIRE);
-			player.setRemainingFireTicks(0);
 			removeSprintSpeedBonus(player);
 		}
 	}

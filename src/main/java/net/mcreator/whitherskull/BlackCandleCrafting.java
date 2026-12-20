@@ -178,6 +178,7 @@ public class BlackCandleCrafting {
 		// Shift-click can clear the recorded recipe before ResultSlot.onTake runs.
 		private boolean specialOutput;
 		private Optional<ResourceKey<Recipe<?>>> specialRecipeId = Optional.empty();
+		private RecipeHolder<CraftingRecipe> pendingSpecialRecipe;
 
 		private CandleCraftingMenu(int id, Inventory inventory, ServerLevel level, BlockPos tablePos) {
 			super(id, inventory, ContainerLevelAccess.create(level, tablePos));
@@ -253,7 +254,14 @@ public class BlackCandleCrafting {
 				slotsChanged(craftSlots);
 				return ItemStack.EMPTY;
 			}
-			return super.quickMoveStack(player, slotIndex);
+			RecipeHolder<CraftingRecipe> previousPendingRecipe = pendingSpecialRecipe;
+			if (slotIndex == 0 && specialOutput)
+				pendingSpecialRecipe = matchingSelectedRecipe().orElse(null);
+			try {
+				return super.quickMoveStack(player, slotIndex);
+			} finally {
+				pendingSpecialRecipe = previousPendingRecipe;
+			}
 		}
 
 		@Override
@@ -262,7 +270,14 @@ public class BlackCandleCrafting {
 				slotsChanged(craftSlots);
 				return;
 			}
-			super.clicked(slotIndex, button, input, player);
+			RecipeHolder<CraftingRecipe> previousPendingRecipe = pendingSpecialRecipe;
+			if (slotIndex == 0 && specialOutput)
+				pendingSpecialRecipe = matchingSelectedRecipe().orElse(null);
+			try {
+				super.clicked(slotIndex, button, input, player);
+			} finally {
+				pendingSpecialRecipe = previousPendingRecipe;
+			}
 		}
 
 		private final class CandleResultSlot extends ResultSlot {
@@ -278,13 +293,14 @@ public class BlackCandleCrafting {
 
 			@Override
 			public void onTake(Player player, ItemStack carried) {
-				if (!specialOutput) {
+				RecipeHolder<CraftingRecipe> recipe = pendingSpecialRecipe;
+				if (recipe == null && specialOutput)
+					recipe = matchingSelectedRecipe().orElse(null);
+				if (recipe == null) {
 					super.onTake(player, carried);
-					awardEvilCraftingAdvancement(carried);
 					return;
 				}
 
-				RecipeHolder<CraftingRecipe> recipe = matchingSelectedRecipe().orElseThrow();
 				CraftingInput.Positioned positioned = craftSlots.asPositionedCraftInput();
 				CraftingInput input = positioned.input();
 				NonNullList<ItemStack> remaining = recipe.value().getRemainingItems(input);
@@ -315,8 +331,7 @@ public class BlackCandleCrafting {
 
 			private void awardEvilCraftingAdvancement(ItemStack carried) {
 				if (!carried.isEmpty()
-						&& level.getBlockState(tablePos).is(Blocks.CRAFTING_TABLE)
-						&& BlackCandleConditions.hasLitBlackCandleAbove(level, tablePos))
+						&& conditionSatisfied())
 					BlackCandleAdvancements.awardEvilCrafting(player);
 			}
 		}

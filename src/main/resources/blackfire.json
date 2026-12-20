@@ -1,5 +1,9 @@
 {
   "fire_duration_seconds": 20,
+  "activation_exhaustion": 1.0,
+  "rotten_flesh_extension_seconds": 5,
+  "ender_pearl_escape_enabled": true,
+  "ender_pearl_escape_extra_distance_blocks": 0.5,
   "jump_presses_to_activate": 3,
   "jump_hold_ticks": 20,
   "crouch_hold_ticks": 20,

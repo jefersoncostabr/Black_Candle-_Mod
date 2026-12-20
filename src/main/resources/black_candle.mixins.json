@@ -6,7 +6,7 @@
   "mixins": [
     "AbstractFurnaceBlockEntityMixin",
     "AbstractFurnaceMenuMixin",
-    "EntityKiFireMixin",
+    "EnchantmentHelperBlackfireFallMixin",
     "LivingEntityBlackfireJumpMixin",
     "PlayerBlackfireKnockbackMixin",
     "PlayerBlackfireExhaustionMixin",
@@ -15,7 +15,6 @@
   ],
   "client": [
     "AbstractClientPlayerBlackfireFovMixin",
-    "LevelExtractorKiFireMixin",
     "LocalPlayerKiFireSprintMixin"
   ],
   "injectors": {

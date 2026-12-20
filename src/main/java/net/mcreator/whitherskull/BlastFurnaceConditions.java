@@ -18,9 +18,18 @@ public final class BlastFurnaceConditions {
 				&& BlackCandleConditions.isNightWithLitBlackCandleAbove(level, pos);
 	}
 
-	public static boolean advancementConditionSatisfied(Level level, BlockPos pos) {
-		return level.getBlockState(pos).is(Blocks.BLAST_FURNACE)
-				&& BlackCandleConditions.hasLitBlackCandleAbove(level, pos);
+	public static boolean advancementConditionSatisfied(Level level, BlockPos pos, ItemStack input, ItemStack result) {
+		if (!(level instanceof ServerLevel serverLevel) || !conditionSatisfied(level, pos)
+				|| input.isEmpty() || result.isEmpty())
+			return false;
+
+		boolean[] matchedRecipe = { false };
+		ConditionalBlastingRecipe.withFurnaceContext(serverLevel, pos, () ->
+				matchedRecipe[0] = serverLevel.recipeAccess().getRecipes().stream()
+						.anyMatch(holder -> holder.value() instanceof ConditionalBlastingRecipe recipe
+								&& recipe.matches(new SingleRecipeInput(input), serverLevel)
+								&& ItemStack.isSameItemSameComponents(recipe.assemble(new SingleRecipeInput(input)), result)));
+		return matchedRecipe[0];
 	}
 
 	public static boolean isResultBlocked(Container container, int slot, ItemStack stack) {
@@ -30,8 +39,13 @@ public final class BlastFurnaceConditions {
 		return level instanceof ServerLevel serverLevel
 				&& level.getBlockState(furnace.getBlockPos()).is(Blocks.BLAST_FURNACE)
 				&& !conditionSatisfied(level, furnace.getBlockPos())
-				&& serverLevel.recipeAccess().getRecipes().stream()
-						.anyMatch(holder -> holder.value() instanceof ConditionalBlastingRecipe recipe
-								&& recipe.assemble(new SingleRecipeInput(ItemStack.EMPTY)).is(stack.getItem()));
+				&& isConditionalBlastingOutput(serverLevel, stack);
+	}
+
+	private static boolean isConditionalBlastingOutput(ServerLevel level, ItemStack stack) {
+		return !stack.isEmpty() && level.recipeAccess().getRecipes().stream()
+				.anyMatch(holder -> holder.value() instanceof ConditionalBlastingRecipe recipe
+						&& ItemStack.isSameItemSameComponents(
+								recipe.assemble(new SingleRecipeInput(ItemStack.EMPTY)), stack));
 	}
 }

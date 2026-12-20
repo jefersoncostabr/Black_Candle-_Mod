@@ -11,8 +11,8 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 public final class KiFireConfig {
-	private static final String RESOURCE = "/ki_fire.json";
-	private static final Settings DEFAULTS = new Settings(60, 3, 20, 20, true, 0.2, 1.0, 1);
+	private static final String RESOURCE = "/blackfire.json";
+	private static final Settings DEFAULTS = new Settings(60, 1.0, 5, true, 0.5, 3, 20, 20, true, 0.2, 1.0, 1);
 	private static volatile Settings settings;
 
 	private KiFireConfig() {
@@ -40,6 +40,10 @@ public final class KiFireConfig {
 				JsonObject json = root.getAsJsonObject();
 				Settings loaded = new Settings(
 						readInteger(json, "fire_duration_seconds", 1, 3600),
+						readDecimal(json, "activation_exhaustion", 0.0, 40.0),
+						readInteger(json, "rotten_flesh_extension_seconds", 0, 3600),
+						readBoolean(json, "ender_pearl_escape_enabled"),
+						readDecimal(json, "ender_pearl_escape_extra_distance_blocks", 0.0, 10.0),
 						readInteger(json, "jump_presses_to_activate", 1, 10),
 						readInteger(json, "jump_hold_ticks", 1, 1200),
 						readInteger(json, "crouch_hold_ticks", 1, 1200),
@@ -85,7 +89,9 @@ public final class KiFireConfig {
 		return value;
 	}
 
-	public record Settings(int fireDurationSeconds, int jumpPressesToActivate, int jumpHoldTicks,
+	public record Settings(int fireDurationSeconds, double activationExhaustion, int rottenFleshExtensionSeconds,
+			boolean enderPearlEscapeEnabled, double enderPearlEscapeExtraDistanceBlocks,
+			int jumpPressesToActivate, int jumpHoldTicks,
 			int crouchHoldTicks, boolean autoSprint, double sprintSpeedBonus, double jumpHeightBonusBlocks,
 			int knockbackBonusLevels) {
 		public int fireDurationTicks() {

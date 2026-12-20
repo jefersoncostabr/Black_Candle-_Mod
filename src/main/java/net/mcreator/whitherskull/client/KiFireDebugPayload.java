@@ -14,7 +14,14 @@ public final class KiFireDebugPayload {
 
 	@SubscribeEvent
 	public static void register(RegisterPayloadHandlersEvent event) {
-		event.registrar("1").playToClient(KiFireDebug.Display.TYPE, KiFireDebug.Display.STREAM_CODEC,
+		var registrar = event.registrar("1");
+		registrar.playToClient(KiFireDebug.Display.TYPE, KiFireDebug.Display.STREAM_CODEC,
 				(payload, context) -> KiFireDebugOverlay.setEnabled(payload.enabled()));
+		registrar.playToClient(KiFireDebug.ConsoleDisplay.TYPE, KiFireDebug.ConsoleDisplay.STREAM_CODEC,
+				(payload, context) -> KiFireDebugOverlay.setConsoleEnabled(payload.enabled()));
+		registrar.playToClient(KiFireDebug.ConsoleLine.TYPE, KiFireDebug.ConsoleLine.STREAM_CODEC,
+				(payload, context) -> KiFireDebugOverlay.addConsoleLine(payload.message()));
+		registrar.playToClient(KiFireDebug.ConsoleErrorLine.TYPE, KiFireDebug.ConsoleErrorLine.STREAM_CODEC,
+				(payload, context) -> KiFireDebugOverlay.addErrorLine(payload.message()));
 	}
 }
