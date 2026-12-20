@@ -38,6 +38,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -72,7 +73,7 @@ public final class KiFire {
 		event.registrar("1").playToServer(Input.TYPE, Input.STREAM_CODEC, (payload, context) -> {
 			if (LEGACY_JUMP_ACTIVATION_ENABLED
 					&& context.player() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()
-					&& hasBlackCandleInOffhand(player)) {
+					&& hasBlackCandleInOffhand(player) && BlackCandleAdvancements.isBlackfireUnlocked(player)) {
 				if (payload.held()) {
 					ACTIVE.put(player, new State(true, 0));
 					player.setData(FIRE, true);
@@ -81,6 +82,13 @@ public final class KiFire {
 				}
 			}
 		});
+	}
+
+	@SubscribeEvent
+	public static void unlockBlackfire(LivingEntityUseItemEvent.Finish event) {
+		if (event.getEntity() instanceof ServerPlayer player
+				&& event.getItem().is(Items.ROTTEN_FLESH) && BlackCandleConditions.isNight(player.level()))
+			BlackCandleAdvancements.awardBlackfireUnlocked(player);
 	}
 
 	@SubscribeEvent
@@ -94,7 +102,7 @@ public final class KiFire {
 			State state = entry.getValue();
 			boolean wet = player.isInWaterOrRain();
 			if (player.isRemoved() || !player.isAlive() || player.isSpectator()
-					|| !hasBlackCandleInOffhand(player) || wet) {
+					|| !hasBlackCandleInOffhand(player) || wet || !BlackCandleAdvancements.isBlackfireUnlocked(player)) {
 				stopBlackfire(player);
 				iterator.remove();
 			} else if (!state.held() && state.remainingTicks() <= 1) {
@@ -227,6 +235,10 @@ public final class KiFire {
 	}
 
 	public static boolean debugTestRottenFlesh(ServerPlayer player) {
+		if (!BlackCandleAdvancements.isBlackfireUnlocked(player)) {
+			KiFireDebug.error(player, "Rotten flesh test failed: Blackfire is not unlocked");
+			return false;
+		}
 		State state = ACTIVE.get(player);
 		if (state != null && state.held()) {
 			KiFireDebug.error(player, "Rotten flesh test failed: Blackfire has no running timer");
@@ -251,6 +263,10 @@ public final class KiFire {
 	}
 
 	public static boolean debugTestEnderPearl(ServerPlayer player) {
+		if (!BlackCandleAdvancements.isBlackfireUnlocked(player)) {
+			KiFireDebug.error(player, "Ender pearl test failed: Blackfire is not unlocked");
+			return false;
+		}
 		if (!KiFireConfig.get().enderPearlEscapeEnabled()) {
 			KiFireDebug.error(player, "Ender pearl test failed: escape is disabled in blackfire.json");
 			return false;
@@ -346,7 +362,9 @@ public final class KiFire {
 			case WAIT_FOR_STAND -> {
 				if (!crouch && !player.isCrouching()) {
 					KiFireConfig.Settings settings = KiFireConfig.get();
-					if (player.getFoodData().getFoodLevel() > 0) {
+					if (!BlackCandleAdvancements.isBlackfireUnlocked(player)) {
+						KiFireDebug.log(player, "Blackfire activation refused: Blackfire is not unlocked");
+					} else if (player.getFoodData().getFoodLevel() > 0) {
 						player.causeFoodExhaustion((float) settings.activationExhaustion());
 						ACTIVE.put(player, new State(false, settings.fireDurationTicks()));
 						player.setData(FIRE, true);

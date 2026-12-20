@@ -1,5 +1,11 @@
 # Blackfire
 
+## Desbloqueio
+
+Cada jogador precisa comer carne podre à noite para receber a conquista **A Taste of Darkness** e desbloquear Blackfire. A noite segue o relógio do Overworld, dos ticks `13000` (inclusive) a `23000` (exclusive), mesmo em outras dimensões. A carne deve ser comida normalmente; a carne consumida automaticamente para prolongar o fogo não conta. Comer durante o dia não desbloqueia a mecânica.
+
+O desbloqueio é salvo no progresso de conquistas do jogador e não exige uma vela no momento de comer. Jogadores de mundos existentes também precisam obter essa conquista; conquistas antigas de Blackfire não substituem o desbloqueio. Após desbloquear, é possível usar Blackfire a qualquer horário, seguindo as exigências normais abaixo.
+
 ## Ativação atual por ações
 
 A mecânica lê as ações de jogo recebidas pelo servidor, sem consultar diretamente os botões:

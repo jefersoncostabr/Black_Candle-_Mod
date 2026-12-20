@@ -26,7 +26,7 @@ Ele mostra os oito eventos mais recentes das mecânicas. Logo abaixo há um segu
 
 ### Testes manuais das mecânicas
 
-Os comandos abaixo abrem o console na tela automaticamente e podem ser usados mesmo sem Blackfire ativo.
+Os comandos abaixo abrem o console na tela automaticamente e podem ser usados mesmo sem Blackfire ativo, mas exigem que o jogador tenha desbloqueado Blackfire comendo carne podre à noite.
 
 ```text
 /debug blackfire testar carne

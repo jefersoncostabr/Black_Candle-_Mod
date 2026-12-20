@@ -1,6 +1,6 @@
 # Advancements do mod
 
-Este documento lista os onze advancements definidos em `src/main/resources/data/black_candle/advancement/` e resume seus gatilhos e recompensas.
+Este documento lista os doze advancements definidos em `src/main/resources/data/black_candle/advancement/` e resume seus gatilhos e recompensas.
 
 ## Progressão da vela preta
 
@@ -17,11 +17,12 @@ Este documento lista os onze advancements definidos em `src/main/resources/data/
 
 | ID | Nome exibido | Como é concedido |
 |---|---|---|
+| `black_candle:blackfire_unlocked` | A Taste of Darkness | Comer carne podre à noite, conforme o relógio do Overworld; libera Blackfire para o jogador. |
 | `black_candle:blackfire_activated` | The Flame Within | Ativar Blackfire pela sequência de ações com a vela preta na mão secundária. |
 | `black_candle:blackfire_extended` | Feed the Darkness | Prolongar Blackfire com carne podre quando o tempo terminar. |
 | `black_candle:blackfire_escape` | Now You See Me... | Usar uma pérola do End para escapar de um ataque enquanto Blackfire estiver ativo. |
 
-As duas últimas conquistas são filhas de `blackfire_activated`, que é filha de `black_candle_mod`. O servidor concede cada uma quando a ação correspondente é concluída; as tentativas sem sucesso não contam. O teste de teleporte do comando de debug também pode conceder a conquista de escape se o teleporte for bem-sucedido.
+As conquistas de extensão e escape são filhas de `blackfire_activated`, que é filha de `blackfire_unlocked`. O desbloqueio é filho de `place_black_candle` e não exige vela no momento de comer. O servidor concede cada uma quando a ação correspondente é concluída; as tentativas sem sucesso não contam. O teste de teleporte do comando de debug também pode conceder a conquista de escape se o teleporte for bem-sucedido.
 
 ## Advancements de receitas
 

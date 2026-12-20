@@ -17,8 +17,11 @@ public final class BlackCandleConditions {
 	}
 
 	public static boolean isNightWithLitBlackCandleAbove(Level level, BlockPos pos) {
+		return hasLitBlackCandleAbove(level, pos) && isNight(level);
+	}
+
+	public static boolean isNight(Level level) {
 		long timeOfDay = Math.floorMod(level.getOverworldClockTime(), 24000L);
-		return hasLitBlackCandleAbove(level, pos)
-				&& timeOfDay >= 13000L && timeOfDay < 23000L;
+		return timeOfDay >= 13000L && timeOfDay < 23000L;
 	}
 }
