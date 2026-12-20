@@ -19,10 +19,10 @@ Estes quatro arquivos não definem título, descrição ou ícone próprios; sã
 
 | ID | Receita desbloqueada | Ingrediente alternativo do critério |
 |---|---|---|
-| `black_candle:whitherskullrcp` | Receita de crânio de Wither definida pelo mod | `minecraft:skeleton_skull` |
-| `black_candle:nether_star_rcp` | Receita de estrela do Nether definida pelo mod | `minecraft:wither_skeleton_skull` |
-| `black_candle:end_crystal_rcp` | Receita de cristal do End definida pelo mod | `minecraft:ender_eye` |
-| `black_candle:ender_pearl_rcp` | Receita de pérola do End definida pelo mod | `minecraft:slime_ball` |
+| `black_candle:recipes/whitherskullrcp` | Receita de crânio de Wither definida pelo mod | `minecraft:skeleton_skull` |
+| `black_candle:recipes/star` | Receita de estrela do Nether definida pelo mod | `minecraft:wither_skeleton_skull` |
+| `black_candle:recipes/end_crystal_rcp` | Receita de cristal do End definida pelo mod | `minecraft:ender_eye` |
+| `black_candle:recipes/ender_pearl_rcp` | Receita de pérola do End definida pelo mod | `minecraft:slime_ball` |
 
 ## Traduções
 

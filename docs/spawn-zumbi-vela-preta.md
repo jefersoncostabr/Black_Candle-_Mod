@@ -12,10 +12,10 @@ O arquivo inicial é:
 {
   "scan_interval_seconds": 60,
   "spawn_interval_seconds": 60,
-  "player_activation_radius": 32,
-  "spawn_search_radius": 10,
-  "zombies_per_attempt": 6,
-  "max_light_level": 3
+  "player_activation_radius": 48,
+  "spawn_search_radius": 14,
+  "zombies_per_attempt": 5,
+  "max_light_level": 7
 }
 ```
 
@@ -26,7 +26,7 @@ O arquivo inicial é:
 - `zombies_per_attempt`: quantidade máxima gerada por tentativa, de 1 a 6.
 - `max_light_level`: nível máximo de luz local permitido na posição de spawn, de 0 a 15.
 
-As distâncias são verificadas em três dimensões. O intervalo da vela começa quando a tentativa é feita, mesmo que nenhuma posição seja válida.
+As distâncias são verificadas em três dimensões. O intervalo da vela começa quando a tentativa é feita, mesmo que nenhuma posição seja válida. Depois do intervalo mínimo, a próxima tentativa ocorre em uma verificação posterior, conforme `scan_interval_seconds`.
 
 ## Regras de surgimento
 

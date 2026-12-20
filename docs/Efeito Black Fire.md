@@ -8,7 +8,7 @@ A mecânica lê as ações de jogo recebidas pelo servidor, sem consultar direta
 2. Comece a **Agachar** e mantenha essa ação por `crouch_hold_ticks` ticks.
 3. Solte **Agachar** e fique de pé. Nesse momento o fogo ativa e começa a contagem de `fire_duration_seconds`.
 
-Mantenha uma vela preta vanilla na mão esquerda durante toda a sequência e enquanto Blackfire estiver ativo. Se soltar Agachar antes do tempo ou tirar a vela do offhand, a sequência é cancelada; se tirar a vela durante o efeito, Blackfire termina imediatamente. O efeito não exibe animação visual de fogo, mas o jogador ainda ouve o crepitar periodicamente. O Blackfire não causa dano ao jogador e água ou chuva continuam apagando o efeito. Abrir uma tela ou perder o foco não substitui as ações de jogo dessa sequência.
+Mantenha uma vela preta vanilla na mão esquerda durante toda a sequência e enquanto Blackfire estiver ativo. Se soltar Agachar antes do tempo ou tirar a vela do offhand, a sequência é cancelada; se tirar a vela durante o efeito, Blackfire termina imediatamente. O efeito exibe a animação de fogo do Minecraft e reproduz o crepitar periodicamente. O fogo visual não causa dano, e o dano do tipo `ON_FIRE` é cancelado enquanto Blackfire estiver ativo; outras fontes de dano não são bloqueadas automaticamente. Água ou chuva apagam o efeito. Abrir uma tela ou perder o foco não substitui as ações de jogo dessa sequência.
 
 ## Controle
 
@@ -21,7 +21,7 @@ Edite `src/main/resources/blackfire.json` e gere uma nova build do mod. Os valor
 - `fire_duration_seconds`: duração do fogo depois de ficar de pé, em segundos (de 1 a 3600).
 - `activation_exhaustion`: exaustão cobrada no instante em que Blackfire ativa (de `0.0` a `40.0`; padrão: `1.0`). A ativação é bloqueada se o jogador estiver com zero pontos de fome.
 - `rotten_flesh_extension_seconds`: segundos adicionados ao Blackfire quando o tempo termina e uma carne podre é consumida do inventário (de `0` a `3600`; padrão: `5`). O valor `0` desativa essa extensão. A carne desaparece sem ser comida; uma unidade é usada por extensão.
-- `ender_pearl_escape_enabled`: ativa o teleporte defensivo ao receber dano de uma entidade enquanto Blackfire estiver ativo (padrão: `true`). Uma pérola do End do inventário é consumida quando o teleporte é realizado.
+- `ender_pearl_escape_enabled`: ativa a tentativa de teleporte defensivo ao receber dano de uma entidade viva enquanto Blackfire estiver ativo (padrão: `true`). Uma pérola do End do inventário é consumida quando o teleporte é realizado.
 - `ender_pearl_escape_extra_distance_blocks`: espaço adicional entre o jogador e o atacante no teleporte para trás dele (de `0.0` a `10.0`; padrão: `0.5`). A distância base também considera a largura dos dois personagens.
 - `crouch_hold_ticks`: tempo que deve permanecer agachado (de 1 a 1200 ticks; 20 ticks equivalem a um segundo).
 - `auto_sprint`: mantém a corrida ativada enquanto o fogo estiver ativo (padrão: `true`).
@@ -31,7 +31,7 @@ Edite `src/main/resources/blackfire.json` e gere uma nova build do mod. Os valor
 - Durante Blackfire, o jogador recebe o equivalente a **Queda Suave I**. Esse nível é somado à proteção contra queda que ele já tiver; sem proteção, o total é nível I.
 - `jump_presses_to_activate` e `jump_hold_ticks`: opções antigas mantidas enquanto o código legado aguarda remoção; não afetam a ativação atual.
 
-Se o JSON estiver ausente, inválido ou fora dos limites, os valores padrão são usados e o problema é registrado no log.
+Se o JSON estiver ausente, inválido ou fora dos limites, os valores padrão internos são usados e o problema é registrado no log. Esses valores podem ser diferentes dos configurados no JSON: por exemplo, a duração interna é de 60 segundos e o bônus de velocidade é `0.2`, enquanto o arquivo atual define 20 segundos e `0.4`.
 
 Com menos de 3 pontos de fome, o bônus especial de velocidade e todas as exaustões extras do Blackfire ficam suspensos; os custos normais do Minecraft continuam. A corrida normal continua disponível enquanto o fogo estiver ativo. Ao saltar correndo durante Blackfire, o mod preserva a velocidade horizontal alcançada no chão, inclusive quando a fome está baixa e só a corrida normal está ativa.
 
@@ -39,7 +39,7 @@ Com menos de 3 pontos de fome, o bônus especial de velocidade e todas as exaust
 
 Quando o cronômetro do Blackfire termina, o mod procura carne podre no inventário. Se encontrar, remove uma unidade sem reproduzir a animação de comer e acrescenta `rotten_flesh_extension_seconds` à duração. O processo pode se repetir enquanto houver carne podre.
 
-Enquanto Blackfire estiver ativo, se uma entidade causar dano ao jogador e houver uma pérola do End no inventário, o mod tenta teleportá-lo para trás do atacante, seguindo a direção para a qual ele olha. Quando o teleporte é realizado, uma pérola é removida e o dano recebido é cancelado. Se o teleporte falhar, a pérola não é consumida e o dano continua. A opção `ender_pearl_escape_enabled` controla essa mecânica. Para ver os motivos e resultados no console, use `/debug fogo`; veja [Debugs.md](Debugs.md).
+Enquanto Blackfire estiver ativo, se uma entidade viva causar dano ao jogador e houver uma pérola do End no inventário, o mod tenta teleportá-lo para trás do atacante, seguindo a direção para a qual ele olha. Quando o teleporte é realizado, uma pérola é removida e o dano recebido é cancelado. Se o teleporte falhar, a pérola não é consumida e o dano continua. A opção `ender_pearl_escape_enabled` controla essa mecânica. Para ver os motivos e resultados no console, use `/debug fogo`; veja [Debugs.md](Debugs.md).
 
 ## Ativação antiga, atualmente inativa
 

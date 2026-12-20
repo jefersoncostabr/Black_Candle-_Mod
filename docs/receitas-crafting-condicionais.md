@@ -33,7 +33,7 @@ O ID do mod mudou de `whither_skull` para `black_candle`. Referencias externas e
 ## Detalhes da build
 
 - O MCreator gera receitas normais `minecraft:crafting_shaped` ou `minecraft:crafting_shapeless`. `processResources` altera somente a copia empacotada das receitas listadas para o serializador condicional correspondente.
-- A receita existente `black_candle:nether_star_rcp` ja esta na lista. Para deixa-la normal, remova seu ID e gere outra build.
+- As receitas `black_candle:nether_star_rcp` e `black_candle:end_crystal_rcp` estao na lista atual. Para deixar uma delas normal, remova seu ID e gere outra build.
 - IDs inexistentes, duplicados, invalidos ou de receitas que nao sejam crafting shaped ou shapeless fazem a build falhar. Somente arquivos de receita presentes nos recursos deste mod podem ser listados.
 - O processamento fica em `mcreator.gradle`, aplicado por `build.gradle`. Se o MCreator regenerar `build.gradle`, preserve `apply from: 'mcreator.gradle'`; sem essa inclusao, receitas vanilla na origem podem ser empacotadas sem restricao.
 - Um datapack que substitua uma receita condicional por uma receita vanilla pode contornar a restricao.

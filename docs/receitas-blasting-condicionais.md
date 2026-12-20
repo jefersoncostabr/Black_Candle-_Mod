@@ -33,6 +33,7 @@ O ID do mod mudou de `whither_skull` para `black_candle`. Faca backup dos mundos
 ## Detalhes da build
 
 - O JSON de origem gerado pelo MCreator continua com tipo `minecraft:blasting`. A build altera apenas a copia empacotada para `black_candle:conditional_blasting`.
+- As receitas `black_candle:whitherskullrcp` e `black_candle:ender_pearl_rcp` estao na lista atual.
 - O processamento fica em `mcreator.gradle`, aplicado por `build.gradle`. Se o MCreator regenerar `build.gradle`, preserve `apply from: 'mcreator.gradle'`.
 - IDs devem corresponder a arquivos de receita presentes nos recursos deste mod. IDs inexistentes, duplicados, invalidos ou de receitas que nao sejam blasting fazem a build falhar.
 - O tipo personalizado preserva a verificacao de posicao e condicoes. Substituir no JAR a receita condicional por `minecraft:blasting`, inclusive com um datapack, pode contornar a restricao.
