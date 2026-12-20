@@ -1,0 +1,23 @@
+{
+  "parent": "black_candle:blackfire_activated",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "advancements.black_candle.blackfire_escape.title"
+    },
+    "description": {
+      "translate": "advancements.black_candle.blackfire_escape.descr"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

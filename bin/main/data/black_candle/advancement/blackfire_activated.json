@@ -1,0 +1,23 @@
+{
+  "parent": "black_candle:blackfire_unlocked",
+  "display": {
+    "icon": {
+      "id": "minecraft:black_candle"
+    },
+    "title": {
+      "translate": "advancements.black_candle.blackfire_activated.title"
+    },
+    "description": {
+      "translate": "advancements.black_candle.blackfire_activated.descr"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
