@@ -15,6 +15,7 @@
   ],
   "client": [
     "AbstractClientPlayerBlackfireFovMixin",
+    "EntityBlackfireFlameMixin",
     "LocalPlayerKiFireSprintMixin"
   ],
   "injectors": {
