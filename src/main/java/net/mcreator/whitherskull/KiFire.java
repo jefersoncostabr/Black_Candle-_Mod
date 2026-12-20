@@ -104,6 +104,7 @@ public final class KiFire {
 				if (tryExtendBlackfire(player, settings)) {
 					state = new State(false, settings.rottenFleshExtensionSeconds() * 20);
 					entry.setValue(state);
+					BlackCandleAdvancements.awardBlackfireExtended(player);
 				} else {
 					stopBlackfire(player);
 					iterator.remove();
@@ -349,6 +350,7 @@ public final class KiFire {
 						player.causeFoodExhaustion((float) settings.activationExhaustion());
 						ACTIVE.put(player, new State(false, settings.fireDurationTicks()));
 						player.setData(FIRE, true);
+						BlackCandleAdvancements.awardBlackfireActivated(player);
 						KiFireDebug.log(player, "Blackfire activated for " + settings.fireDurationSeconds() + "s");
 					} else {
 						KiFireDebug.log(player, "Blackfire activation refused: food level is 0");
@@ -429,6 +431,7 @@ public final class KiFire {
 			player.getInventory().removeItem(pearlSlot, 1);
 			player.getInventory().setChanged();
 			event.setCanceled(true);
+			BlackCandleAdvancements.awardBlackfireEscape(player);
 			KiFireDebug.log(player, "Pearl escape succeeded; teleported behind attacker to "
 					+ destination.x + ", " + attacker.getY() + ", " + destination.z
 					+ "; consumed 1 pearl and canceled incoming damage");
