@@ -1,5 +1,7 @@
 package net.mcreator.whitherskull.mixin;
 
+import net.mcreator.whitherskull.BlackfireBossConfig;
+import net.mcreator.whitherskull.BlackfireBosses;
 import net.mcreator.whitherskull.KiFire;
 import net.mcreator.whitherskull.KiFireConfig;
 import net.minecraft.world.damagesource.DamageSource;
@@ -20,6 +22,9 @@ public abstract class PlayerBlackfireKnockbackMixin {
 		if (entity instanceof Player attacker && KiFire.isVisible(attacker)) {
 			KiFireConfig.Settings settings = KiFireConfig.get();
 			callback.setReturnValue(callback.getReturnValue() + settings.knockbackBonusLevels());
+		} else if (BlackfireBosses.isBlackfireBoss(entity)) {
+			callback.setReturnValue(
+					callback.getReturnValue() + BlackfireBossConfig.get().knockbackBonusLevels());
 		}
 	}
 }

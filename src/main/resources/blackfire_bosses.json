@@ -1,0 +1,10 @@
+{
+  "day_activations_required": 5,
+  "spawn_min_distance_blocks": 15,
+  "spawn_max_distance_blocks": 25,
+  "max_health": 50.0,
+  "attack_damage": 6.0,
+  "movement_speed": 0.35,
+  "jump_height_bonus_blocks": 1.0,
+  "knockback_bonus_levels": 1
+}

@@ -3,17 +3,20 @@
 ## Requisitos
 
 - JDK 25 instalado e disponível no `PATH`.
-- Executar os comandos na pasta raiz do projeto, onde está `gradlew.bat`.
+- Executar os comandos na pasta raiz do projeto, onde estão `gradlew.bat` e `fmine.bat`.
 
 ## Compilar
 
 No PowerShell, execute:
 
 ```powershell
+.\fmine.bat
 .\gradlew.bat build
 ```
 
-O Gradle compila o mod e executa as verificações da tarefa `build`. O arquivo gerado fica em:
+O script `fmine.bat` encerra as instâncias do Minecraft e do SKlauncher que estejam abertas, evitando falhas ao substituir o JAR. Ele não encerra o processo `java.exe` usado pelo VS Code.
+
+Depois, o Gradle compila o mod e executa as verificações da tarefa `build`. O arquivo gerado fica em:
 
 ```text
 build\libs\black-candle-mod-1.0.jar

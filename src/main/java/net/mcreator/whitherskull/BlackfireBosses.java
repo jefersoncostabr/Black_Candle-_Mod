@@ -51,7 +51,7 @@ public final class BlackfireBosses {
 		else
 			removeNumberTags(player, ACTIVATION_DAY_PREFIX, ACTIVATION_COUNT_PREFIX);
 
-		int required = KiFireConfig.get().bossDayActivationsRequired();
+		int required = BlackfireBossConfig.get().dayActivationsRequired();
 		boolean newlyQualified = count < required && count + 1 >= required;
 		count = Math.min(required, count + 1);
 		replaceNumberTag(player, ACTIVATION_DAY_PREFIX, day);
@@ -98,7 +98,9 @@ public final class BlackfireBosses {
 			return false;
 		Component customName = mob.getCustomName();
 		return customName != null
-				&& ("Zumbi de Blackfire".equals(customName.getString())
+				&& ("Lord Zumbi".equals(customName.getString())
+						|| "Lord Esqueleto".equals(customName.getString())
+						|| "Zumbi de Blackfire".equals(customName.getString())
 						|| "Esqueleto de Blackfire".equals(customName.getString()));
 	}
 
@@ -107,10 +109,10 @@ public final class BlackfireBosses {
 	}
 
 	private static void trySpawnBoss(ServerPlayer player, ServerLevel level) {
-		KiFireConfig.Settings settings = KiFireConfig.get();
+		BlackfireBossConfig.Settings settings = BlackfireBossConfig.get();
 		long day = currentDay(level);
 		if (taggedNumber(player, ACTIVATION_DAY_PREFIX, Long.MIN_VALUE) != day
-				|| taggedNumber(player, ACTIVATION_COUNT_PREFIX, 0) < settings.bossDayActivationsRequired()
+				|| taggedNumber(player, ACTIVATION_COUNT_PREFIX, 0) < settings.dayActivationsRequired()
 				|| hasNumberTag(player, SPAWNED_DAY_PREFIX, day)
 				|| !level.getGameRules().get(GameRules.SPAWN_MOBS))
 			return;
@@ -130,25 +132,26 @@ public final class BlackfireBosses {
 
 		configureBoss(boss, player, settings);
 		replaceNumberTag(player, SPAWNED_DAY_PREFIX, day);
-		player.sendSystemMessage(Component.literal("Um " + (bossType == EntityTypes.ZOMBIE ? "Zumbi" : "Esqueleto")
-				+ " com Blackfire surgiu durante a noite!"));
+		player.sendSystemMessage(Component.literal("Um "
+				+ (bossType == EntityTypes.ZOMBIE ? "Lord Zumbi" : "Lord Esqueleto")
+				+ " surgiu durante a noite!"));
 		BlackCandleMod.LOGGER.info("Spawned Blackfire {} boss for player {} at {}",
 				bossType == EntityTypes.ZOMBIE ? "zombie" : "skeleton", player.getName().getString(),
 				position.toShortString());
 	}
 
-	private static void configureBoss(Mob boss, ServerPlayer owner, KiFireConfig.Settings settings) {
+	private static void configureBoss(Mob boss, ServerPlayer owner, BlackfireBossConfig.Settings settings) {
 		boss.addTag(BOSS_TAG);
 		boss.setPersistenceRequired();
 		boss.setCustomName(Component.literal(boss.getType() == EntityTypes.ZOMBIE
-				? "Zumbi de Blackfire"
-				: "Esqueleto de Blackfire"));
+				? "Lord Zumbi"
+				: "Lord Esqueleto"));
 		boss.setCustomNameVisible(true);
 		boss.setGlowingTag(true);
 
-		setBaseValue(boss, Attributes.MAX_HEALTH, settings.bossMaxHealth());
-		setBaseValue(boss, Attributes.ATTACK_DAMAGE, settings.bossAttackDamage());
-		setBaseValue(boss, Attributes.MOVEMENT_SPEED, settings.bossMovementSpeed());
+		setBaseValue(boss, Attributes.MAX_HEALTH, settings.maxHealth());
+		setBaseValue(boss, Attributes.ATTACK_DAMAGE, settings.attackDamage());
+		setBaseValue(boss, Attributes.MOVEMENT_SPEED, settings.movementSpeed());
 		boss.setHealth(boss.getMaxHealth());
 		boss.setTarget(owner);
 		activateBlackfire(boss);
@@ -162,12 +165,12 @@ public final class BlackfireBosses {
 	}
 
 	private static BlockPos findSpawnPosition(ServerLevel level, ServerPlayer player,
-			EntityType<? extends Mob> bossType, KiFireConfig.Settings settings) {
+			EntityType<? extends Mob> bossType, BlackfireBossConfig.Settings settings) {
 		for (int attempt = 0; attempt < SPAWN_ATTEMPTS; attempt++) {
 			double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
-			double range = settings.bossSpawnMinDistanceBlocks()
+			double range = settings.spawnMinDistanceBlocks()
 					+ level.getRandom().nextDouble()
-							* (settings.bossSpawnMaxDistanceBlocks() - settings.bossSpawnMinDistanceBlocks());
+							* (settings.spawnMaxDistanceBlocks() - settings.spawnMinDistanceBlocks());
 			int x = (int) Math.floor(player.getX() + Math.cos(angle) * range);
 			int z = (int) Math.floor(player.getZ() + Math.sin(angle) * range);
 			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);

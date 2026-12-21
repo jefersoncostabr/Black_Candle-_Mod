@@ -15,7 +15,7 @@ public final class KiFireConfig {
 	private static final double DEFAULT_VISUAL_SCALE = 1.3;
 	private static final double DEFAULT_FIRST_PERSON_SCALE = 0.8;
 	private static final Settings DEFAULTS = new Settings(60, 1.0, 5, true, 0.5, 3, 20, 20, true, 0.2, 1.0, 1,
-			DEFAULT_VISUAL_SCALE, DEFAULT_FIRST_PERSON_SCALE, 5, 12, 20, 80.0, 8.0, 0.35);
+			DEFAULT_VISUAL_SCALE, DEFAULT_FIRST_PERSON_SCALE);
 	private static volatile Settings settings;
 
 	private KiFireConfig() {
@@ -55,15 +55,7 @@ public final class KiFireConfig {
 						readDecimal(json, "jump_height_bonus_blocks", 0.0, 10.0),
 						readInteger(json, "knockback_bonus_levels", 0, 10),
 						readVisualScale(json, "fire_visual_scale", DEFAULT_VISUAL_SCALE),
-						readVisualScale(json, "fire_first_person_scale", DEFAULT_FIRST_PERSON_SCALE),
-						readInteger(json, "boss_day_activations_required", 1, 100),
-						readInteger(json, "boss_spawn_min_distance_blocks", 1, 64),
-						readInteger(json, "boss_spawn_max_distance_blocks", 1, 96),
-						readDecimal(json, "boss_max_health", 1.0, 1000.0),
-						readDecimal(json, "boss_attack_damage", 0.0, 100.0),
-						readDecimal(json, "boss_movement_speed", 0.1, 2.0));
-				if (loaded.bossSpawnMinDistanceBlocks() > loaded.bossSpawnMaxDistanceBlocks())
-					throw new IllegalArgumentException("boss_spawn_min_distance_blocks cannot exceed boss_spawn_max_distance_blocks");
+						readVisualScale(json, "fire_first_person_scale", DEFAULT_FIRST_PERSON_SCALE));
 				BlackCandleMod.LOGGER.info("Blackfire config loaded: duration={}s, crouchHold={} ticks, autoSprint={}, speedBonus={}, jumpHeightBonus={} blocks, knockbackBonus={}",
 						loaded.fireDurationSeconds(), loaded.crouchHoldTicks(), loaded.autoSprint(),
 						loaded.sprintSpeedBonus(), loaded.jumpHeightBonusBlocks(), loaded.knockbackBonusLevels());
@@ -115,9 +107,7 @@ public final class KiFireConfig {
 			boolean enderPearlEscapeEnabled, double enderPearlEscapeExtraDistanceBlocks,
 			int jumpPressesToActivate, int jumpHoldTicks,
 			int crouchHoldTicks, boolean autoSprint, double sprintSpeedBonus, double jumpHeightBonusBlocks,
-			int knockbackBonusLevels, double fireVisualScale, double fireFirstPersonScale,
-			int bossDayActivationsRequired, int bossSpawnMinDistanceBlocks, int bossSpawnMaxDistanceBlocks,
-			double bossMaxHealth, double bossAttackDamage, double bossMovementSpeed) {
+			int knockbackBonusLevels, double fireVisualScale, double fireFirstPersonScale) {
 		public int fireDurationTicks() {
 			return fireDurationSeconds * 20;
 		}

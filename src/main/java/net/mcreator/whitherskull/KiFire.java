@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -28,6 +29,9 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
@@ -156,6 +160,26 @@ public final class KiFire {
 				}
 			}
 		}
+	}
+
+	@SubscribeEvent
+	public static void increaseToolEfficiency(PlayerEvent.BreakSpeed event) {
+		if (!(event.getEntity() instanceof Player player) || !isVisible(player))
+			return;
+
+		ItemStack tool = player.getMainHandItem();
+		ItemEnchantments enchantments = tool.get(DataComponents.ENCHANTMENTS);
+		int efficiencyLevel = 0;
+		if (enchantments != null) {
+			efficiencyLevel = enchantments.getLevel(player.level().registryAccess()
+					.lookupOrThrow(Registries.ENCHANTMENT)
+					.getOrThrow(Enchantments.EFFICIENCY));
+		}
+
+		int effectiveBonus = efficiencyLevel + 1;
+		float efficiencyFactor = 1.0F + efficiencyLevel * efficiencyLevel;
+		float enhancedEfficiencyFactor = 1.0F + effectiveBonus * effectiveBonus;
+		event.setNewSpeed(event.getNewSpeed() * enhancedEfficiencyFactor / efficiencyFactor);
 	}
 
 	private static void applySprintBuff(ServerPlayer player, KiFireConfig.Settings settings) {
