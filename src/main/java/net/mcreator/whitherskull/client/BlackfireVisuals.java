@@ -1,14 +1,21 @@
 package net.mcreator.whitherskull.client;
 
 import net.mcreator.whitherskull.BlackCandleMod;
+import net.mcreator.whitherskull.BlackfireBosses;
 import net.mcreator.whitherskull.KiFire;
 import net.minecraft.client.entity.ClientAvatarEntity;
+import net.minecraft.client.renderer.entity.SkeletonRenderer;
+import net.minecraft.client.renderer.entity.ZombieRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
+import net.minecraft.client.renderer.entity.state.ZombieRenderState;
 import net.minecraft.client.resources.model.sprite.AtlasManager;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -54,6 +61,12 @@ public final class BlackfireVisuals {
 			public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
 				state.setRenderData(ACTIVE, avatar instanceof Player player && KiFire.isVisible(player));
 			}
+		});
+		event.registerEntityModifier(ZombieRenderer.class, (Zombie zombie, ZombieRenderState state) -> {
+			state.setRenderData(ACTIVE, BlackfireBosses.isClientBlackfireBoss(zombie));
+		});
+		event.registerEntityModifier(SkeletonRenderer.class, (Skeleton skeleton, SkeletonRenderState state) -> {
+			state.setRenderData(ACTIVE, BlackfireBosses.isClientBlackfireBoss(skeleton));
 		});
 	}
 }

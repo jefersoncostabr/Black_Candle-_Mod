@@ -12,5 +12,11 @@
   "jump_height_bonus_blocks": 1.0,
   "knockback_bonus_levels": 1,
   "fire_visual_scale": 1.3,
-  "fire_first_person_scale": 0.8
+  "fire_first_person_scale": 0.8,
+  "boss_day_activations_required": 5,
+  "boss_spawn_min_distance_blocks": 12,
+  "boss_spawn_max_distance_blocks": 20,
+  "boss_max_health": 80.0,
+  "boss_attack_damage": 8.0,
+  "boss_movement_speed": 0.35
 }

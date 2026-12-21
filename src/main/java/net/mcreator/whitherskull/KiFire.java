@@ -369,6 +369,7 @@ public final class KiFire {
 						ACTIVE.put(player, new State(false, settings.fireDurationTicks()));
 						player.setData(FIRE, true);
 						BlackCandleAdvancements.awardBlackfireActivated(player);
+						BlackfireBosses.recordActivation(player);
 						KiFireDebug.log(player, "Blackfire activated for " + settings.fireDurationSeconds() + "s");
 					} else {
 						KiFireDebug.log(player, "Blackfire activation refused: food level is 0");
