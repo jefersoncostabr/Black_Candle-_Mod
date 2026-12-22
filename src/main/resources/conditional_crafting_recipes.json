@@ -1,6 +1,7 @@
 {
   "recipes": [
     "black_candle:nether_star_rcp",
-    "black_candle:end_crystal_rcp"
+    "black_candle:end_crystal_rcp",
+    "black_candle:hope_breaker_rcp"
   ]
 }

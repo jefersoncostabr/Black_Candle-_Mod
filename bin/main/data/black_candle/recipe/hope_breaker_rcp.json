@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "aba",
+    "aca",
+    "ada"
+  ],
+  "key": {
+    "a": "minecraft:rotten_flesh",
+    "b": "minecraft:diamond_axe",
+    "c": "minecraft:black_candle",
+    "d": "minecraft:book"
+  },
+  "result": {
+    "id": "black_candle:hope_breaker",
+    "count": 1
+  }
+}
