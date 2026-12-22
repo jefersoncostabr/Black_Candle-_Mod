@@ -25,3 +25,9 @@ build\libs\black-candle-mod-1.0.jar
 Ao concluir a build, o projeto também copia o JAR para `%APPDATA%\.minecraft\instances\Flower_ina_Hurricane\mods`, substituindo a versão anterior. Se o Minecraft estiver usando o arquivo, feche-o antes de gerar o mod para permitir a cópia.
 
 Para gerar novamente após alterações, execute o mesmo comando. O wrapper `gradlew.bat` usa a versão do Gradle configurada pelo projeto.
+
+## Hope Breaker
+
+O código do elemento HopeBreaker está bloqueado no MCreator para preservar suas funções personalizadas de espada, machado e tridente. Alterações feitas no editor visual não regeneram o código enquanto ele estiver bloqueado.
+
+O lançamento e os encantamentos de tridente seguem as regras vanilla, incluindo as incompatibilidades e a exigência de água ou chuva para Riptide.
