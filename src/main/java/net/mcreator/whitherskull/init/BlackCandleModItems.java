@@ -21,6 +21,11 @@ public class BlackCandleModItems {
 	}
 
 	// Start of user code block custom items
+	public static final DeferredItem<Item> TUTORIAL_BOOK = register("tutorial_book", properties ->
+			new net.minecraft.world.item.WrittenBookItem(properties.stacksTo(1)
+					.component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+					.component(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT,
+							net.mcreator.whitherskull.TutorialBook.content())));
 	// End of user code block custom items
 	private static <I extends Item> DeferredItem<I> register(String name, Function<Item.Properties, ? extends I> supplier) {
 		return REGISTRY.registerItem(name, supplier, Item.Properties::new);

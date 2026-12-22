@@ -7,9 +7,11 @@
     "AbstractFurnaceBlockEntityMixin",
     "AbstractFurnaceMenuMixin",
     "EnchantmentHelperBlackfireFallMixin",
+    "HopeBreakerHealthMixin",
     "LivingEntityBlackfireJumpMixin",
     "PlayerBlackfireKnockbackMixin",
     "PlayerBlackfireExhaustionMixin",
+    "ServerPlayerHealthAccessor",
     "SlotMixin",
     "VanillaContainerWrapperMixin"
   ],

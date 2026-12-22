@@ -16,7 +16,7 @@ A mecânica lê as ações de jogo recebidas pelo servidor, sem consultar direta
 
 Mantenha uma vela preta vanilla na mão esquerda durante toda a sequência e enquanto Blackfire estiver ativo. Se soltar Agachar antes do tempo ou tirar a vela do offhand, a sequência é cancelada; se tirar a vela durante o efeito, Blackfire termina imediatamente. O efeito exibe a animação de fogo do Minecraft e reproduz o crepitar periodicamente. O fogo visual não causa dano, e o dano do tipo `ON_FIRE` é cancelado enquanto Blackfire estiver ativo; outras fontes de dano não são bloqueadas automaticamente. Água ou chuva apagam o efeito. Abrir uma tela ou perder o foco não substitui as ações de jogo dessa sequência.
 
-O Blackfire usa as texturas de fogo carregadas pelo Minecraft em um atlas separado, com 1 tick por quadro, em primeira e terceira pessoa. As texturas de fogo comum e fogo das almas no atlas de blocos ficam em 2 ticks por quadro; outras animações permanecem inalteradas. O mod preserva a opção de interpolação das texturas.
+O Blackfire usa as texturas de fogo carregadas pelo Minecraft em um atlas separado, com 1 tick por quadro, em primeira e terceira pessoa. As animações do fogo comum e do fogo das almas no atlas de blocos permanecem inalteradas. O mod preserva a opção de interpolação das texturas.
 
 ## Controle
 
@@ -47,6 +47,14 @@ Essas opções visuais não alteram os efeitos do Blackfire nem o fogo normal. S
 Se o JSON estiver ausente, inválido ou fora dos limites, os valores padrão internos são usados e o problema é registrado no log. Esses valores podem ser diferentes dos configurados no JSON: por exemplo, a duração interna é de 60 segundos e o bônus de velocidade é `0.2`, enquanto o arquivo atual define 20 segundos e `0.4`.
 
 Com menos de 3 pontos de fome, o bônus especial de velocidade e todas as exaustões extras do Blackfire ficam suspensos; os custos normais do Minecraft continuam. A corrida normal continua disponível enquanto o fogo estiver ativo. Ao saltar correndo durante Blackfire, o mod preserva a velocidade horizontal alcançada no chão, inclusive quando a fome está baixa e só a corrida normal está ativa.
+
+## Impulso da Hope Breaker
+
+Com Blackfire ativo e a Hope Breaker na mão, segure e solte o botão de uso enquanto olha pelo menos 5° acima do horizonte. Após a carga normal do tridente, o jogador recebe um impulso equivalente a Correnteza III, sem precisar de água ou do encantamento. Cada impulso consome um ponto de durabilidade e tem intervalo de um segundo.
+
+Se o jogador olhar abaixo desse ângulo ou Blackfire não estiver ativo, a Hope Breaker é lançada normalmente, respeitando Lealdade. A espera do impulso não impede esse lançamento. Correnteza continua indisponível como encantamento para a Hope Breaker.
+
+Após lançar a Hope Breaker, segure uma vela preta na mão esquerda para ver o projétil com um contorno como o da flecha espectral, inclusive através de blocos. O destaque é visível apenas para quem lançou a arma e não exige Blackfire ativo. Ao retirar a vela, o contorno especial desaparece. Como outras entidades, o projétil precisa estar carregado e dentro da distância de renderização.
 
 ## Quebra de plantas
 

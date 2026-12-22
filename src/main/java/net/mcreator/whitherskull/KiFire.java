@@ -407,7 +407,7 @@ public final class KiFire {
 		gesture.lastCrouch = crouch;
 	}
 
-	private static boolean hasBlackCandleInOffhand(ServerPlayer player) {
+	public static boolean hasBlackCandleInOffhand(Player player) {
 		return player.getOffhandItem().is(Blocks.DYED_CANDLE.pick(DyeColor.BLACK).asItem());
 	}
 

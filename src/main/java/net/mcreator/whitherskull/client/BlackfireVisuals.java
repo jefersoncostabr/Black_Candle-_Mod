@@ -41,11 +41,6 @@ public final class BlackfireVisuals {
 	public static int frameTime(Identifier sprite) {
 		if (sprite.equals(FIRE_0_TEXTURE) || sprite.equals(FIRE_1_TEXTURE))
 			return 1;
-		if (sprite.equals(Identifier.withDefaultNamespace("block/fire_0"))
-				|| sprite.equals(Identifier.withDefaultNamespace("block/fire_1"))
-				|| sprite.equals(Identifier.withDefaultNamespace("block/soul_fire_0"))
-				|| sprite.equals(Identifier.withDefaultNamespace("block/soul_fire_1")))
-			return 2;
 		return 0;
 	}
 
