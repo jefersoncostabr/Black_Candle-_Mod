@@ -30,4 +30,4 @@ Para gerar novamente após alterações, execute o mesmo comando. O wrapper `gra
 
 O código do elemento HopeBreaker está bloqueado no MCreator para preservar suas funções personalizadas de espada, machado e tridente. Alterações feitas no editor visual não regeneram o código enquanto ele estiver bloqueado.
 
-O lançamento e os encantamentos de tridente seguem as regras vanilla, incluindo as incompatibilidades e a exigência de água ou chuva para Riptide.
+O lançamento e os encantamentos de tridente seguem as regras vanilla, exceto Correnteza (Riptide), que não pode ser aplicado à Hope Breaker na mesa de encantamentos ou na bigorna.

@@ -3,13 +3,17 @@ package net.mcreator.whitherskull.item;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemInstance;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -52,5 +56,10 @@ public class HopeBreakerItem extends TridentItem {
 		return super.canPerformAction(stack, ability)
 				|| ability == ItemAbilities.SWORD_SWEEP && stack.is(ItemTags.SWORDS)
 				|| ability == ItemAbilities.SHOVEL_DOUSE && stack.is(ItemTags.DOUSES_CAMPFIRES);
+	}
+
+	@Override
+	public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+		return !enchantment.is(Enchantments.RIPTIDE) && super.supportsEnchantment(stack, enchantment);
 	}
 }
