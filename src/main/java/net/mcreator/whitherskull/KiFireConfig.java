@@ -14,7 +14,7 @@ public final class KiFireConfig {
 	private static final String RESOURCE = "/blackfire.json";
 	private static final double DEFAULT_VISUAL_SCALE = 1.3;
 	private static final double DEFAULT_FIRST_PERSON_SCALE = 0.8;
-	private static final Settings DEFAULTS = new Settings(60, 1.0, 5, true, 0.5, 3, 20, 20, true, 0.2, 1.0, 1,
+	private static final Settings DEFAULTS = new Settings(60, 1.0, 5, true, 0.5, 60, true, 0.2, 1.0, 1,
 			DEFAULT_VISUAL_SCALE, DEFAULT_FIRST_PERSON_SCALE);
 	private static volatile Settings settings;
 
@@ -47,8 +47,6 @@ public final class KiFireConfig {
 						readInteger(json, "rotten_flesh_extension_seconds", 0, 3600),
 						readBoolean(json, "ender_pearl_escape_enabled"),
 						readDecimal(json, "ender_pearl_escape_extra_distance_blocks", 0.0, 10.0),
-						readInteger(json, "jump_presses_to_activate", 1, 10),
-						readInteger(json, "jump_hold_ticks", 1, 1200),
 						readInteger(json, "crouch_hold_ticks", 1, 1200),
 						readBoolean(json, "auto_sprint"),
 						readDecimal(json, "sprint_speed_bonus", 0.0, 2.0),
@@ -105,7 +103,6 @@ public final class KiFireConfig {
 
 	public record Settings(int fireDurationSeconds, double activationExhaustion, int rottenFleshExtensionSeconds,
 			boolean enderPearlEscapeEnabled, double enderPearlEscapeExtraDistanceBlocks,
-			int jumpPressesToActivate, int jumpHoldTicks,
 			int crouchHoldTicks, boolean autoSprint, double sprintSpeedBonus, double jumpHeightBonusBlocks,
 			int knockbackBonusLevels, double fireVisualScale, double fireFirstPersonScale) {
 		public int fireDurationTicks() {
