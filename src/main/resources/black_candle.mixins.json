@@ -7,19 +7,20 @@
     "AbstractFurnaceBlockEntityMixin",
     "AbstractFurnaceMenuMixin",
     "EnchantmentHelperBlackfireFallMixin",
+    "HopeBreakerHealthMixin",
     "LivingEntityBlackfireJumpMixin",
     "PlayerBlackfireKnockbackMixin",
     "PlayerBlackfireExhaustionMixin",
+    "ServerPlayerHealthAccessor",
     "SlotMixin",
     "VanillaContainerWrapperMixin"
   ],
   "client": [
     "AbstractClientPlayerBlackfireFovMixin",
-    "BlackfireAnimationStateMixin",
     "BlackfireFlameRendererMixin",
-    "BlackfireScreenEffectRendererMixin",
-    "BlackfireSpriteContentsMixin",
+    "BlackfireScreenEffectMixin",
     "EntityBlackfireFlameMixin",
+    "HopeBreakerProjectileRendererMixin",
     "LocalPlayerKiFireSprintMixin"
   ],
   "injectors": {

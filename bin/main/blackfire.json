@@ -4,13 +4,9 @@
   "rotten_flesh_extension_seconds": 5,
   "ender_pearl_escape_enabled": true,
   "ender_pearl_escape_extra_distance_blocks": 0.5,
-  "jump_presses_to_activate": 3,
-  "jump_hold_ticks": 20,
-  "crouch_hold_ticks": 20,
+  "crouch_hold_ticks": 60,
   "auto_sprint": true,
   "sprint_speed_bonus": 0.4,
   "jump_height_bonus_blocks": 1.0,
-  "knockback_bonus_levels": 1,
-  "fire_visual_scale": 1.3,
-  "fire_first_person_scale": 0.8
+  "knockback_bonus_levels": 1
 }

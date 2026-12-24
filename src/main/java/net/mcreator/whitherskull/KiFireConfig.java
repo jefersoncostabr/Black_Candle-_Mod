@@ -12,10 +12,7 @@ import com.google.gson.JsonParser;
 
 public final class KiFireConfig {
 	private static final String RESOURCE = "/blackfire.json";
-	private static final double DEFAULT_VISUAL_SCALE = 1.3;
-	private static final double DEFAULT_FIRST_PERSON_SCALE = 0.8;
-	private static final Settings DEFAULTS = new Settings(60, 1.0, 5, true, 0.5, 3, 20, 20, true, 0.2, 1.0, 1,
-			DEFAULT_VISUAL_SCALE, DEFAULT_FIRST_PERSON_SCALE);
+	private static final Settings DEFAULTS = new Settings(60, 1.0, 5, true, 0.5, 60, true, 0.2, 1.0, 1);
 	private static volatile Settings settings;
 
 	private KiFireConfig() {
@@ -47,15 +44,11 @@ public final class KiFireConfig {
 						readInteger(json, "rotten_flesh_extension_seconds", 0, 3600),
 						readBoolean(json, "ender_pearl_escape_enabled"),
 						readDecimal(json, "ender_pearl_escape_extra_distance_blocks", 0.0, 10.0),
-						readInteger(json, "jump_presses_to_activate", 1, 10),
-						readInteger(json, "jump_hold_ticks", 1, 1200),
 						readInteger(json, "crouch_hold_ticks", 1, 1200),
 						readBoolean(json, "auto_sprint"),
 						readDecimal(json, "sprint_speed_bonus", 0.0, 2.0),
 						readDecimal(json, "jump_height_bonus_blocks", 0.0, 10.0),
-						readInteger(json, "knockback_bonus_levels", 0, 10),
-						readVisualScale(json, "fire_visual_scale", DEFAULT_VISUAL_SCALE),
-						readVisualScale(json, "fire_first_person_scale", DEFAULT_FIRST_PERSON_SCALE));
+						readInteger(json, "knockback_bonus_levels", 0, 10));
 				BlackCandleMod.LOGGER.info("Blackfire config loaded: duration={}s, crouchHold={} ticks, autoSprint={}, speedBonus={}, jumpHeightBonus={} blocks, knockbackBonus={}",
 						loaded.fireDurationSeconds(), loaded.crouchHoldTicks(), loaded.autoSprint(),
 						loaded.sprintSpeedBonus(), loaded.jumpHeightBonusBlocks(), loaded.knockbackBonusLevels());
@@ -94,20 +87,10 @@ public final class KiFireConfig {
 		return value;
 	}
 
-	private static double readVisualScale(JsonObject json, String key, double defaultValue) {
-		try {
-			return readDecimal(json, key, 0.1, 3.0);
-		} catch (IllegalArgumentException exception) {
-			BlackCandleMod.LOGGER.warn("Invalid or missing {}; using {}", key, defaultValue, exception);
-			return defaultValue;
-		}
-	}
-
 	public record Settings(int fireDurationSeconds, double activationExhaustion, int rottenFleshExtensionSeconds,
 			boolean enderPearlEscapeEnabled, double enderPearlEscapeExtraDistanceBlocks,
-			int jumpPressesToActivate, int jumpHoldTicks,
 			int crouchHoldTicks, boolean autoSprint, double sprintSpeedBonus, double jumpHeightBonusBlocks,
-			int knockbackBonusLevels, double fireVisualScale, double fireFirstPersonScale) {
+			int knockbackBonusLevels) {
 		public int fireDurationTicks() {
 			return fireDurationSeconds * 20;
 		}

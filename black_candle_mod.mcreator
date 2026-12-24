@@ -75,22 +75,60 @@
           "src/main/resources/data/black_candle/advancement/black_candle_mod.json"
         ]
       }
+    },
+    {
+      "name": "HopeBreaker",
+      "type": "tool",
+      "compiles": true,
+      "locked_code": true,
+      "registry_name": "hope_breaker",
+      "metadata": {
+        "files": [
+          "src/main/java/net/mcreator/whitherskull/item/HopeBreakerItem.java",
+          "src/main/resources/assets/black_candle/items/hope_breaker.json",
+          "src/main/resources/assets/black_candle/models/item/hope_breaker.json"
+        ]
+      }
+    },
+    {
+      "name": "HopeBreakerRcp",
+      "type": "recipe",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "hope_breaker_rcp",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/recipe/hope_breaker_rcp.json",
+          "src/main/resources/data/black_candle/advancement/recipes/hope_breaker_rcp.json"
+        ]
+      }
     }
   ],
   "variable_elements": [],
   "sound_elements": [],
-  "tag_elements": {},
+  "tag_elements": {
+    "ITEMS:minecraft:swords": [
+      "~HopeBreaker@CUSTOM:HopeBreaker"
+    ],
+    "ITEMS:black_candle:hope_breaker_repair_items": [
+      "~HopeBreaker@Blocks.CANDLE#16",
+      "~HopeBreaker@Items.ROTTEN_FLESH"
+    ]
+  },
   "tab_element_order": {},
   "language_map": {
     "en_us": {
       "advancements.black_candle_mod.descr": "You play whith Devil!",
-      "advancements.black_candle_mod.title": "Black Candle Mod"
+      "advancements.black_candle_mod.title": "Black Candle Mod",
+      "item.black_candle.hope_breaker": "Hope Breaker"
     }
   },
   "metadata": {
     "files": [
+      "src/main/java/net/mcreator/whitherskull/init/BlackCandleModItems.java",
       "src/main/resources/pack.mcmeta",
       "src/main/java/net/mcreator/whitherskull/BlackCandleMod.java",
+      "src/main/java/net/mcreator/whitherskull/init/BlackCandleModTabs.java",
       "src/main/resources/META-INF/neoforge.mods.toml"
     ]
   },

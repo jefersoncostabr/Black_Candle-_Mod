@@ -1,18 +1,7 @@
 {
+  "advancements.black_candle_mod.descr": "You play whith Devil!",
   "advancements.black_candle_mod.title": "Black Candle Mod",
-  "advancements.black_candle_mod.descr": "Light a black candle and discover its power",
-  "advancements.black_candle.place_black_candle.title": "Light this and see what happens",
-  "advancements.black_candle.place_black_candle.descr": "Place an unlit black candle",
-  "advancements.black_candle.evil_furnace.title": "Evil Furnace",
-  "advancements.black_candle.evil_furnace.descr": "Smelt something in a blast furnace with a lit black candle above it",
-  "advancements.black_candle.evil_crafting.title": "Evil Crafting",
-  "advancements.black_candle.evil_crafting.descr": "Craft something at a crafting table with a lit black candle above it",
-  "advancements.black_candle.blackfire_unlocked.title": "A Taste of Darkness",
-  "advancements.black_candle.blackfire_unlocked.descr": "Eat rotten flesh at night to awaken the power of Blackfire",
-  "advancements.black_candle.blackfire_activated.title": "The Flame Within",
-  "advancements.black_candle.blackfire_activated.descr": "Awaken the Blackfire with a black candle in your offhand",
-  "advancements.black_candle.blackfire_extended.title": "Feed the Darkness",
-  "advancements.black_candle.blackfire_extended.descr": "Keep the Blackfire alive with rotten flesh",
-  "advancements.black_candle.blackfire_escape.title": "Now You See Me...",
-  "advancements.black_candle.blackfire_escape.descr": "Escape behind an attacker with an Ender Pearl while Blackfire is active"
+  "item.black_candle.hope_breaker": "Hope Breaker",
+  "item.black_candle.tutorial_book": "Black Candle Guide",
+  "message.black_candle.tutorial_book_failed": "Could not give you the guide. Make room in your inventory and try again."
 }

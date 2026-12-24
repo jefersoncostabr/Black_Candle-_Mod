@@ -4,6 +4,7 @@ import groovy.json.JsonSlurper
 def conditionalBlastingRecipesFile = layout.projectDirectory.file('src/main/resources/conditional_blasting_recipes.json')
 def conditionalCraftingRecipesFile = layout.projectDirectory.file('src/main/resources/conditional_crafting_recipes.json')
 def zombieSpawnFile = layout.projectDirectory.file('src/main/resources/zombie_spawn.json')
+def blackfireBossesFile = layout.projectDirectory.file('src/main/resources/blackfire_bosses.json')
 def resourceDirectory = layout.projectDirectory.dir('src/main/resources')
 def appDataRoaming = System.getenv('APPDATA') ?: new File(System.getProperty('user.home'), 'AppData/Roaming').absolutePath
 def gameModsDirectory = new File(appDataRoaming, '.minecraft/instances/Flower_ina_Hurricane/mods')
@@ -22,7 +23,7 @@ tasks.named('build') {
 }
 
 tasks.named('processResources') {
-    inputs.files(conditionalBlastingRecipesFile, conditionalCraftingRecipesFile, zombieSpawnFile)
+    inputs.files(conditionalBlastingRecipesFile, conditionalCraftingRecipesFile, zombieSpawnFile, blackfireBossesFile)
     doLast { task ->
         def lists = [
             [file: conditionalBlastingRecipesFile, kind: 'blasting', types: [
@@ -87,6 +88,33 @@ tasks.named('processResources') {
                     || value < limits[0] || value > limits[1]) {
                 throw new GradleException("${zombieSpawnFile.asFile.name}: '${key}' must be an integer from ${limits[0]} to ${limits[1]}")
             }
+        }
+
+        def bossConfig = new JsonSlurper().parse(blackfireBossesFile.asFile, 'UTF-8')
+        if (!(bossConfig instanceof Map)) {
+            throw new GradleException("${blackfireBossesFile.asFile.name} must contain a JSON object")
+        }
+        def bossLimits = [
+            day_activations_required: [1, 100, true],
+            spawn_min_distance_blocks: [1, 64, true],
+            spawn_max_distance_blocks: [1, 96, true],
+            max_health: [1, 1000, false],
+            attack_damage: [0, 100, false],
+            movement_speed: [0.1, 2, false],
+            jump_height_bonus_blocks: [0, 10, false],
+            knockback_bonus_levels: [0, 10, true]
+        ]
+        bossLimits.each { key, limits ->
+            def value = bossConfig[key]
+            if (!(value instanceof Number) || !Double.isFinite(value.doubleValue())
+                    || (limits[2] && value != Math.rint(value.doubleValue()))
+                    || value < limits[0] || value > limits[1]) {
+                def expectedType = limits[2] ? 'an integer' : 'a number'
+                throw new GradleException("${blackfireBossesFile.asFile.name}: '${key}' must be ${expectedType} from ${limits[0]} to ${limits[1]}")
+            }
+        }
+        if (bossConfig.spawn_min_distance_blocks > bossConfig.spawn_max_distance_blocks) {
+            throw new GradleException("${blackfireBossesFile.asFile.name}: 'spawn_min_distance_blocks' cannot exceed 'spawn_max_distance_blocks'")
         }
     }
 }

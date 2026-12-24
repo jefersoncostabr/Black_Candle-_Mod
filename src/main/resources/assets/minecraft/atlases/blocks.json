@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "type": "black_candle:blackfire_sprite",
+      "resource": "minecraft:block/fire_0",
+      "sprite": "black_candle:block/blackfire_0"
+    },
+    {
+      "type": "black_candle:blackfire_sprite",
+      "resource": "minecraft:block/fire_1",
+      "sprite": "black_candle:block/blackfire_1"
+    }
+  ]
+}

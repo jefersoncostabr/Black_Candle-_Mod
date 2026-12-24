@@ -6,47 +6,71 @@ Cada jogador precisa comer carne podre à noite para receber a conquista **A Tas
 
 O desbloqueio é salvo no progresso de conquistas do jogador e não exige uma vela no momento de comer. Jogadores de mundos existentes também precisam obter essa conquista; conquistas antigas de Blackfire não substituem o desbloqueio. Após desbloquear, é possível usar Blackfire a qualquer horário, seguindo as exigências normais abaixo.
 
-## Ativação atual por ações
+## Ativação atual por toggle
 
-A mecânica lê as ações de jogo recebidas pelo servidor, sem consultar diretamente os botões:
+Com uma vela preta vanilla na mão esquerda, mantenha **Agachar** por 3 segundos (60 ticks):
 
-1. Acione **Pulo** enquanto estiver no ar.
-2. Comece a **Agachar** e mantenha essa ação por `crouch_hold_ticks` ticks.
-3. Solte **Agachar** e fique de pé. Nesse momento o fogo ativa e começa a contagem de `fire_duration_seconds`.
+1. Se Blackfire estiver inativo, ele será ativado.
+2. Se Blackfire estiver ativo, ele será desativado imediatamente.
+3. Cada permanência agachado gera no máximo um toggle. Solte Agachar antes de tentar novamente.
 
-Mantenha uma vela preta vanilla na mão esquerda durante toda a sequência e enquanto Blackfire estiver ativo. Se soltar Agachar antes do tempo ou tirar a vela do offhand, a sequência é cancelada; se tirar a vela durante o efeito, Blackfire termina imediatamente. O efeito exibe a animação de fogo do Minecraft e reproduz o crepitar periodicamente. O fogo visual não causa dano, e o dano do tipo `ON_FIRE` é cancelado enquanto Blackfire estiver ativo; outras fontes de dano não são bloqueadas automaticamente. Água ou chuva apagam o efeito. Abrir uma tela ou perder o foco não substitui as ações de jogo dessa sequência.
+Na primeira ativação, uma vela preta é convertida em uma **Vela Preta Amaldiçoada** na mão esquerda. Se a mão esquerda continha uma pilha, apenas uma vela é convertida e as demais voltam ao inventário ou são deixadas no chão quando ele estiver cheio. A nova vela:
 
-O Blackfire usa as texturas de fogo carregadas pelo Minecraft em um atlas separado, com 1 tick por quadro, em primeira e terceira pessoa. As texturas de fogo comum e fogo das almas no atlas de blocos ficam em 2 ticks por quadro; outras animações permanecem inalteradas. O mod preserva a opção de interpolação das texturas.
+- continua ativando e desativando o Blackfire;
+- mantém o brilho visual de encantamento;
+- não empilha;
+- não pode ser posicionada como bloco;
+- pode ser trocada rapidamente com um item da mão esquerda, como o escudo, usando a interação de equipar.
+
+Mantenha a vela na mão esquerda durante a espera e enquanto Blackfire estiver ativo. Soltar Agachar antes do tempo ou retirar a vela cancela a espera; retirar a vela durante o efeito também termina Blackfire imediatamente. A ativação exige que a mecânica esteja desbloqueada e que o jogador tenha pelo menos um ponto de fome.
+
+O efeito exibe a animação de fogo do Minecraft e reproduz o crepitar periodicamente. O fogo visual não causa dano, e o dano do tipo `ON_FIRE` é cancelado enquanto Blackfire estiver ativo; outras fontes de dano não são bloqueadas automaticamente. Água ou chuva apagam o efeito. Abrir uma tela ou perder o foco não substitui as ações de jogo dessa sequência.
+
+O Blackfire usa os mesmos desenhos do fogo do Minecraft em sprites próprios, com 1 tick por frame e um em cada quatro quadros da sequência original (8 dos 32 quadros vanilla). Em primeira pessoa, o fogo aparece mais baixo e transparente; em terceira pessoa, aparece maior. O fogo normal do jogo permanece inalterado.
 
 ## Controle
 
-O servidor detecta as ações **Pulo** e **Agachar** enviadas pelo jogo. Para usar um controle, o mod de controle precisa encaminhar esses comandos de jogo; não é necessário mapear a sequência a uma tecla específica deste mod.
+O servidor detecta a ação **Agachar** enviada pelo jogo. Para usar um controle, o mod de controle precisa encaminhar esse comando de jogo; não é necessário mapear a sequência a uma tecla específica deste mod.
+
+## Impacto Profundo
+
+Segure **Atacar** enquanto completa a ativação do Blackfire para produzir o Impacto Profundo imediatamente. Com o Blackfire já ativo, segure **Atacar** por 2 segundos. Cada pressionamento produz no máximo uma explosão; solte o botão antes de usá-lo novamente. Abrir uma tela, perder o foco ou pausar cancela o pressionamento.
+
+Para usar o impacto, a mão principal deve estar vazia ou segurando uma espada, machado, lança, tridente ou maça, incluindo a Hope Breaker. A vela continua na mão secundária. Segurar outro item cancela a contagem; ao voltar para uma mão válida, é necessário completar novamente os 2 segundos. As armas aceitas estão na tag `black_candle:deep_impact_weapons`, que pode ser alterada por datapack.
+
+A explosão tem a potência, as partículas e o som de uma TNT. Criaturas recebem o dobro do empurrão de TNT, enquanto outros jogadores mantêm o empurrão normal. Quem a produziu não sofre dano nem empurrão da explosão, mas continua sujeito ao dano normal de queda. Outros mobs e jogadores atingidos recebem 0,5 ponto de dano de explosão antes de armadura e outras proteções. A explosão não cria fogo.
+
+Ao produzir o Impacto Profundo, o fogo visual do jogador aumenta temporariamente por um segundo e depois retorna à escala normal do Blackfire.
+
+Ela só destrói diretamente os blocos listados na tag JSON `src/main/resources/data/black_candle/tags/block/deep_impact_breakable.json`: vidro e painéis, inclusive coloridos, areia, brita e as plantas da tag `black_candle:blackfire_plants`. Os blocos continuam sujeitos à resistência, alcance e regras normais da explosão; blocos dependentes podem cair ou se quebrar pelas atualizações normais do jogo. A lista pode ser alterada por datapack.
 
 ## Configuração
 
 Edite `src/main/resources/blackfire.json` e gere uma nova build do mod. Os valores são lidos ao iniciar; um JAR já construído mantém a configuração empacotada nele.
 
-- `fire_duration_seconds`: duração do fogo depois de ficar de pé, em segundos (de 1 a 3600).
+- `fire_duration_seconds`: duração do fogo depois de ativá-lo, em segundos (de 1 a 3600).
 - `activation_exhaustion`: exaustão cobrada no instante em que Blackfire ativa (de `0.0` a `40.0`; padrão: `1.0`). A ativação é bloqueada se o jogador estiver com zero pontos de fome.
 - `rotten_flesh_extension_seconds`: segundos adicionados ao Blackfire quando o tempo termina e uma carne podre é consumida do inventário (de `0` a `3600`; padrão: `5`). O valor `0` desativa essa extensão. A carne desaparece sem ser comida; uma unidade é usada por extensão.
 - `ender_pearl_escape_enabled`: ativa a tentativa de teleporte defensivo ao receber dano de uma entidade viva enquanto Blackfire estiver ativo (padrão: `true`). Uma pérola do End do inventário é consumida quando o teleporte é realizado.
 - `ender_pearl_escape_extra_distance_blocks`: espaço adicional entre o jogador e o atacante no teleporte para trás dele (de `0.0` a `10.0`; padrão: `0.5`). A distância base também considera a largura dos dois personagens.
-- `crouch_hold_ticks`: tempo que deve permanecer agachado (de 1 a 1200 ticks; 20 ticks equivalem a um segundo).
+- `crouch_hold_ticks`: tempo que deve permanecer agachado para alternar Blackfire (de 1 a 1200 ticks; o valor atual é 60 ticks, ou 3 segundos).
 - `auto_sprint`: mantém a corrida ativada enquanto o fogo estiver ativo (padrão: `true`).
 - `sprint_speed_bonus`: bônus multiplicativo adicional da velocidade base de movimento durante o fogo, de `0.0` a `2.0`; `0.4` significa +40%. Enquanto Blackfire estiver ativo, cada custo normal de exaustão é multiplicado por `1 + bônus`: com `0.4`, o custo total fica em `1.4×` o normal. Isso acompanha proporcionalmente a exaustão normal de corrida, pulos e ataques; não adiciona uma quantidade fixa por ação.
 - `jump_height_bonus_blocks`: altura adicional do pulo em blocos enquanto Blackfire estiver ativo (de `0.0` a `10.0`; padrão: `1.0`).
 - `knockback_bonus_levels`: níveis de knockback somados aos ataques enquanto Blackfire estiver ativo, inclusive desarmado (de `0` a `10`; padrão: `1`). O valor soma ao knockback da arma.
-- `fire_visual_scale`: escala visual das chamas em terceira pessoa (de `0.1` a `3.0`; padrão: `1.3`). A altura usa o valor configurado e a largura usa seu quadrado, para realçar as laterais: com `1.3`, a altura é `1.3×` e a largura `1.69×` o tamanho original. Use `1.0` para o tamanho original.
-- `fire_first_person_scale`: escala visual das chamas em primeira pessoa (de `0.1` a `3.0`; padrão: `0.8`, ou 80% do tamanho original). Use `1.0` para o tamanho original.
-
 - Durante Blackfire, o jogador recebe o equivalente a **Queda Suave I**. Esse nível é somado à proteção contra queda que ele já tiver; sem proteção, o total é nível I.
-- `jump_presses_to_activate` e `jump_hold_ticks`: opções antigas mantidas enquanto o código legado aguarda remoção; não afetam a ativação atual.
-
-Essas opções visuais não alteram os efeitos do Blackfire nem o fogo normal. Se alguma estiver ausente ou inválida, somente ela volta ao padrão e o problema é registrado no log.
 
 Se o JSON estiver ausente, inválido ou fora dos limites, os valores padrão internos são usados e o problema é registrado no log. Esses valores podem ser diferentes dos configurados no JSON: por exemplo, a duração interna é de 60 segundos e o bônus de velocidade é `0.2`, enquanto o arquivo atual define 20 segundos e `0.4`.
 
 Com menos de 3 pontos de fome, o bônus especial de velocidade e todas as exaustões extras do Blackfire ficam suspensos; os custos normais do Minecraft continuam. A corrida normal continua disponível enquanto o fogo estiver ativo. Ao saltar correndo durante Blackfire, o mod preserva a velocidade horizontal alcançada no chão, inclusive quando a fome está baixa e só a corrida normal está ativa.
+
+## Impulso da Hope Breaker
+
+Com Blackfire ativo e a Hope Breaker na mão, segure e solte o botão de uso. No chão, olhe pelo menos 3° acima do horizonte; no ar, qualquer ângulo funciona. Após a carga normal do tridente, o jogador recebe um impulso equivalente a Correnteza III, sem precisar de água ou do encantamento. Cada impulso consome um ponto de durabilidade e tem intervalo de um segundo.
+
+Se o jogador estiver no chão e olhar abaixo desse ângulo, ou se Blackfire não estiver ativo, a Hope Breaker é lançada normalmente, respeitando Lealdade. A espera do impulso não impede esse lançamento. Correnteza continua indisponível como encantamento para a Hope Breaker.
+
+Após lançar a Hope Breaker, segure uma vela preta na mão esquerda para ver o projétil com um contorno como o da flecha espectral, inclusive através de blocos. O destaque é visível apenas para quem lançou a arma e não exige Blackfire ativo. Ao retirar a vela, o contorno especial desaparece. Como outras entidades, o projétil precisa estar carregado e dentro da distância de renderização.
 
 ## Quebra de plantas
 
@@ -61,9 +85,3 @@ A quebra usa a mecânica normal do jogador: respeita o modo de jogo, proteções
 Quando o cronômetro do Blackfire termina, o mod procura carne podre no inventário. Se encontrar, remove uma unidade sem reproduzir a animação de comer e acrescenta `rotten_flesh_extension_seconds` à duração. O processo pode se repetir enquanto houver carne podre.
 
 Enquanto Blackfire estiver ativo, se uma entidade viva causar dano ao jogador e houver uma pérola do End no inventário, o mod tenta teleportá-lo para trás do atacante, seguindo a direção para a qual ele olha. Quando o teleporte é realizado, uma pérola é removida e o dano recebido é cancelado. Se o teleporte falhar, a pérola não é consumida e o dano continua. A opção `ender_pearl_escape_enabled` controla essa mecânica. Para ver os motivos e resultados no console, use `/debug fogo`; veja [Debugs.md](Debugs.md).
-
-## Ativação antiga, atualmente inativa
-
-A sequência antiga era pressionar Pulo várias vezes e segurar o último pressionamento. Ela está desativada no código. `jump_presses_to_activate` e `jump_hold_ticks` permanecem no JSON apenas enquanto esse código legado aguarda remoção.
-
-**Manutenção futura:** remover a implementação antiga em `JumpGesture` e `client/KiFireInput`, o payload legado `KiFire.Input` e as duas opções antigas do JSON quando não forem mais necessários.
