@@ -26,7 +26,7 @@ Mantenha a vela na mão esquerda durante a espera e enquanto Blackfire estiver a
 
 O efeito exibe a animação de fogo do Minecraft e reproduz o crepitar periodicamente. O fogo visual não causa dano, e o dano do tipo `ON_FIRE` é cancelado enquanto Blackfire estiver ativo; outras fontes de dano não são bloqueadas automaticamente. Água ou chuva apagam o efeito. Abrir uma tela ou perder o foco não substitui as ações de jogo dessa sequência.
 
-O Blackfire usa os mesmos desenhos do fogo do Minecraft, com animação de 1 tick por frame em sprites próprios. Em primeira pessoa, o fogo aparece mais baixo e transparente; em terceira pessoa, aparece maior. O fogo normal do jogo permanece inalterado.
+O Blackfire usa os mesmos desenhos do fogo do Minecraft em sprites próprios, com 1 tick por frame e um em cada quatro quadros da sequência original (8 dos 32 quadros vanilla). Em primeira pessoa, o fogo aparece mais baixo e transparente; em terceira pessoa, aparece maior. O fogo normal do jogo permanece inalterado.
 
 ## Controle
 

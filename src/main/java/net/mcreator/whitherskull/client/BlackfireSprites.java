@@ -1,7 +1,12 @@
 package net.mcreator.whitherskull.client;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -10,6 +15,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.resources.metadata.animation.AnimationFrame;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
+import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -49,7 +55,7 @@ public record BlackfireSprites(Identifier resource, Identifier sprite) implement
 			AnimationMetadataSection animation = metadata.getSection(AnimationMetadataSection.TYPE)
 					.orElse(new AnimationMetadataSection(Optional.empty(), Optional.empty(), Optional.empty(), FRAME_TIME, false));
 			AnimationMetadataSection adjusted = new AnimationMetadataSection(
-					animation.frames().map(frames -> frames.stream().map(frame -> new AnimationFrame(frame.index())).toList()),
+					Optional.of(sampleFrames(animation, original)),
 					animation.frameWidth(), animation.frameHeight(), FRAME_TIME, animation.interpolatedFrames());
 			ResourceMetadata adjustedMetadata = ResourceMetadata.of(AnimationMetadataSection.TYPE, adjusted);
 			return new ResourceMetadata() {
@@ -61,6 +67,24 @@ public record BlackfireSprites(Identifier resource, Identifier sprite) implement
 			};
 		});
 		output.add(sprite, animated);
+	}
+
+	private static List<AnimationFrame> sampleFrames(AnimationMetadataSection animation, Resource original) throws IOException {
+		List<AnimationFrame> frames;
+		if (animation.frames().isPresent()) {
+			frames = animation.frames().get();
+		} else {
+			try (InputStream stream = original.open(); NativeImage image = NativeImage.read(stream)) {
+				FrameSize size = animation.calculateFrameSize(image.getWidth(), image.getHeight());
+				if (size.width() <= 0 || size.height() <= 0 || image.getWidth() % size.width() != 0
+						|| image.getHeight() % size.height() != 0)
+					throw new IOException("Invalid animation frame size for " + original.sourcePackId());
+				int count = image.getWidth() / size.width() * (image.getHeight() / size.height());
+				frames = IntStream.range(0, count).mapToObj(AnimationFrame::new).toList();
+			}
+		}
+		return IntStream.range(0, frames.size()).filter(index -> index % 4 == 0)
+				.mapToObj(index -> new AnimationFrame(frames.get(index).index())).toList();
 	}
 
 	@Override
