@@ -1,6 +1,7 @@
 {
   "advancements.black_candle_mod.descr": "You play whith Devil!",
   "advancements.black_candle_mod.title": "Black Candle Mod",
+  "item.black_candle.cursed_black_candle": "Cursed Black Candle",
   "item.black_candle.hope_breaker": "Hope Breaker",
   "item.black_candle.tutorial_book": "Black Candle Guide",
   "message.black_candle.tutorial_book_failed": "Could not give you the guide. Make room in your inventory and try again."
