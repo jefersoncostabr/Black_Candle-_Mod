@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -43,6 +44,8 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
+
+import net.mcreator.whitherskull.init.BlackCandleModItems;
 
 @EventBusSubscriber(modid = BlackCandleMod.MODID)
 public final class KiFire {
@@ -350,6 +353,7 @@ public final class KiFire {
 			KiFireDebug.log(player, "Blackfire activation refused: Blackfire is not unlocked");
 		} else if (player.getFoodData().getFoodLevel() > 0) {
 			player.causeFoodExhaustion((float) settings.activationExhaustion());
+			transformBlackCandle(player);
 			ACTIVE.put(player, new State(settings.fireDurationTicks()));
 			player.setData(FIRE, true);
 			BlackCandleAdvancements.awardBlackfireActivated(player);
@@ -362,7 +366,21 @@ public final class KiFire {
 	}
 
 	public static boolean hasBlackCandleInOffhand(Player player) {
-		return player.getOffhandItem().is(Blocks.DYED_CANDLE.pick(DyeColor.BLACK).asItem());
+		ItemStack offhand = player.getOffhandItem();
+		return offhand.is(Blocks.DYED_CANDLE.pick(DyeColor.BLACK).asItem())
+				|| offhand.is(BlackCandleModItems.CURSED_BLACK_CANDLE.get());
+	}
+
+	private static void transformBlackCandle(Player player) {
+		ItemStack offhand = player.getOffhandItem();
+		if (!offhand.is(Blocks.DYED_CANDLE.pick(DyeColor.BLACK).asItem()))
+			return;
+
+		ItemStack remainingCandles = offhand.copyWithCount(offhand.getCount() - 1);
+		player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+				new ItemStack(BlackCandleModItems.CURSED_BLACK_CANDLE.get()));
+		if (!remainingCandles.isEmpty() && !player.getInventory().add(remainingCandles))
+			player.drop(remainingCandles, false, Prediction.PREDICTED);
 	}
 
 	@SubscribeEvent

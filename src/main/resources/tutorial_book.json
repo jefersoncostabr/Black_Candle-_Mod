@@ -7,6 +7,6 @@
     "Hope Breaker\n\nArma das trevas:\n6 carnes podres (C)\n1 machado de diamante (M)\n1 vela preta (V)\n1 livro (L)\n\nNa bancada:\nC M C\nC V C\nC L C",
     "Estrela do Nether\n\n4 blocos de diamante (D)\n4 varas de blaze (B)\n1 crânio de Wither (W)\n\nNa bancada:\nD B D\nB W B\nD B D",
     "Cristal do End\n\n5 painéis de vidro (V)\n1 bloco de diamante (D)\n1 olho do End (O)\n1 pó de blaze (P)\n1 fragmento de ametista (A)\n\nNa bancada:\nV V V\nD O P\nV A V",
-    "Segure a vela preta na mão esquerda e agache por 3 segundos para ativar ou desativar o BlackFire.\nMas cuidado: o mal despertará quando você se transformar."
+    "Segure a vela preta na mão esquerda e agache por 3 segundos para ativar ou desativar o BlackFire.\nAo ativar, ela se tornará uma Vela Preta Amaldiçoada, que não pode ser posicionada nem empilhada. Você poderá continuar usando essa nova vela para se transformar."
   ]
 }

@@ -14,6 +14,14 @@ Com uma vela preta vanilla na mão esquerda, mantenha **Agachar** por 3 segundos
 2. Se Blackfire estiver ativo, ele será desativado imediatamente.
 3. Cada permanência agachado gera no máximo um toggle. Solte Agachar antes de tentar novamente.
 
+Na primeira ativação, uma vela preta é convertida em uma **Vela Preta Amaldiçoada** na mão esquerda. Se a mão esquerda continha uma pilha, apenas uma vela é convertida e as demais voltam ao inventário ou são deixadas no chão quando ele estiver cheio. A nova vela:
+
+- continua ativando e desativando o Blackfire;
+- mantém o brilho visual de encantamento;
+- não empilha;
+- não pode ser posicionada como bloco;
+- pode ser trocada rapidamente com um item da mão esquerda, como o escudo, usando a interação de equipar.
+
 Mantenha a vela na mão esquerda durante a espera e enquanto Blackfire estiver ativo. Soltar Agachar antes do tempo ou retirar a vela cancela a espera; retirar a vela durante o efeito também termina Blackfire imediatamente. A ativação exige que a mecânica esteja desbloqueada e que o jogador tenha pelo menos um ponto de fome.
 
 O efeito exibe a animação de fogo do Minecraft e reproduz o crepitar periodicamente. O fogo visual não causa dano, e o dano do tipo `ON_FIRE` é cancelado enquanto Blackfire estiver ativo; outras fontes de dano não são bloqueadas automaticamente. Água ou chuva apagam o efeito. Abrir uma tela ou perder o foco não substitui as ações de jogo dessa sequência.

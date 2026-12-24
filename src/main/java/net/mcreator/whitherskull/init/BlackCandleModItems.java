@@ -7,6 +7,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlot;
 
 import net.mcreator.whitherskull.item.HopeBreakerItem;
 import net.mcreator.whitherskull.BlackCandleMod;
@@ -21,6 +22,10 @@ public class BlackCandleModItems {
 	}
 
 	// Start of user code block custom items
+	public static final DeferredItem<Item> CURSED_BLACK_CANDLE = register("cursed_black_candle", properties ->
+			new Item(properties.stacksTo(1)
+					.equippable(EquipmentSlot.OFFHAND)
+					.component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
 	public static final DeferredItem<Item> TUTORIAL_BOOK = register("tutorial_book", properties ->
 			new net.minecraft.world.item.WrittenBookItem(properties.stacksTo(1)
 					.component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
