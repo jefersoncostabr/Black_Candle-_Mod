@@ -34,7 +34,7 @@ public abstract class BlackfireScreenEffectMixin {
 		}
 		pose.pushPose();
 		pose.translate(0.0F, -0.15F, 0.0F);
-		float scale = 1.0F + 0.5F * BlackfireVisuals.flameBurstProgress(player);
+		float scale = 1.0F + 0.75F * BlackfireVisuals.flameBurstProgress(player);
 		pose.scale(scale, scale, 1.0F);
 		original.call(pose, collector, sprites.get(BlackfireSprites.FIRE_1));
 		pose.popPose();

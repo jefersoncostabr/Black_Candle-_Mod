@@ -46,6 +46,7 @@ public final class BlackCandleZombieSpawner {
 	private static final int MAX_PLAYER_ACTIVATION_RADIUS = 64;
 	private static final int MAX_SPAWN_SEARCH_RADIUS = 16;
 	private static final int MAX_ZOMBIES_PER_ATTEMPT = 6;
+	private static final int SPAWN_SEARCH_ATTEMPTS_PER_ZOMBIE = 128;
 	private static final int DIAGNOSTIC_LOG_INTERVAL_TICKS = 200;
 	private static final String SPAWN_MESSAGE = "Apareceu o zumbi: Black Candle";
 	private static volatile boolean debugEnabled;
@@ -181,12 +182,13 @@ public final class BlackCandleZombieSpawner {
 	private static void spawnAroundCandle(ServerLevel level, BlockPos candlePos, SpawnSettings currentSettings) {
 		SpawnSearchResult result = findValidSpawnPositions(level, candlePos, currentSettings);
 		if (debugEnabled) BlackCandleMod.LOGGER.info(
-				"[ZombieSpawnDebug] candle {} search: valid={}, tooBright={}, invalidPlacement={}, invalidMobRules={}, obstructed={}, unloaded={}",
-				candlePos.toShortString(), result.validPositions().size(), result.tooBright(), result.invalidPlacement(),
+				"[ZombieSpawnDebug] candle {} search: sampled={}, valid={}, tooBright={}, invalidPlacement={}, invalidMobRules={}, obstructed={}, unloaded={}",
+				candlePos.toShortString(), result.sampledPositions(), result.validPositions().size(), result.tooBright(), result.invalidPlacement(),
 				result.invalidMobRules(), result.obstructed(), result.unloaded());
 		sendDiagnosticMessage(level, candlePos, currentSettings,
 				"[Teste Black Candle] Tentativa em " + candlePos.toShortString()
-						+ ": posicoes validas=" + result.validPositions().size()
+						+ ": posicoes amostradas=" + result.sampledPositions()
+						+ ", validas=" + result.validPositions().size()
 						+ ", luz acima de " + currentSettings.maxLightLevel() + "=" + result.tooBright()
 						+ ", solo ou espaco invalidos=" + result.invalidPlacement()
 						+ ", regras=" + result.invalidMobRules()
@@ -230,6 +232,7 @@ public final class BlackCandleZombieSpawner {
 	private static SpawnSearchResult findValidSpawnPositions(ServerLevel level, BlockPos candlePos,
 			SpawnSettings currentSettings) {
 		List<BlockPos> positions = new ArrayList<>();
+		Set<BlockPos> sampled = new HashSet<>();
 		int tooBright = 0;
 		int invalidPlacement = 0;
 		int invalidMobRules = 0;
@@ -237,48 +240,51 @@ public final class BlackCandleZombieSpawner {
 		int unloaded = 0;
 		int radius = currentSettings.spawnSearchRadius();
 		int radiusSquared = radius * radius;
-		BlockPos.MutableBlockPos candidate = new BlockPos.MutableBlockPos();
+		int targetPositions = currentSettings.zombiesPerAttempt();
+		int maxAttempts = targetPositions * SPAWN_SEARCH_ATTEMPTS_PER_ZOMBIE;
 
-		for (int dx = -radius; dx <= radius; dx++) {
-			for (int dy = -radius; dy <= radius; dy++) {
-				for (int dz = -radius; dz <= radius; dz++) {
-					if (dx * dx + dy * dy + dz * dz > radiusSquared)
-						continue;
+		for (int attempt = 0; attempt < maxAttempts && positions.size() < targetPositions; attempt++) {
+			int dx = level.getRandom().nextInt(radius * 2 + 1) - radius;
+			int dy = level.getRandom().nextInt(radius * 2 + 1) - radius;
+			int dz = level.getRandom().nextInt(radius * 2 + 1) - radius;
+			if (dx * dx + dy * dy + dz * dz > radiusSquared)
+				continue;
 
-					int y = candlePos.getY() + dy;
-					if (y < level.getMinY() || y >= level.getMaxY())
-						continue;
+			int y = candlePos.getY() + dy;
+			if (y < level.getMinY() || y >= level.getMaxY())
+				continue;
 
-					candidate.set(candlePos.getX() + dx, y, candlePos.getZ() + dz);
-					if (!level.hasChunkAt(candidate)) {
-						unloaded++;
-						continue;
-					}
-					if (level.getMaxLocalRawBrightness(candidate) > currentSettings.maxLightLevel()) {
-						tooBright++;
-						continue;
-					}
-					if (!SpawnPlacements.isSpawnPositionOk(EntityTypes.ZOMBIE, level, candidate)) {
-						invalidPlacement++;
-						continue;
-					}
-					if (!Mob.checkMobSpawnRules(EntityTypes.ZOMBIE, level, EntitySpawnReason.NATURAL,
-							candidate, level.getRandom())) {
-						invalidMobRules++;
-						continue;
-					}
-					if (!level.noCollision(EntityTypes.ZOMBIE.getSpawnAABB(candidate.getX() + 0.5,
-							candidate.getY(), candidate.getZ() + 0.5))) {
-						obstructed++;
-						continue;
-					}
-
-					positions.add(candidate.immutable());
-				}
+			BlockPos candidate = candlePos.offset(dx, dy, dz);
+			if (!sampled.add(candidate))
+				continue;
+			if (!level.hasChunkAt(candidate)) {
+				unloaded++;
+				continue;
 			}
+			if (level.getMaxLocalRawBrightness(candidate) > currentSettings.maxLightLevel()) {
+				tooBright++;
+				continue;
+			}
+			if (!SpawnPlacements.isSpawnPositionOk(EntityTypes.ZOMBIE, level, candidate)) {
+				invalidPlacement++;
+				continue;
+			}
+			if (!Mob.checkMobSpawnRules(EntityTypes.ZOMBIE, level, EntitySpawnReason.NATURAL,
+					candidate, level.getRandom())) {
+				invalidMobRules++;
+				continue;
+			}
+			if (!level.noCollision(EntityTypes.ZOMBIE.getSpawnAABB(candidate.getX() + 0.5,
+					candidate.getY(), candidate.getZ() + 0.5))) {
+				obstructed++;
+				continue;
+			}
+
+			positions.add(candidate);
 		}
 
-		return new SpawnSearchResult(positions, tooBright, invalidPlacement, invalidMobRules, obstructed, unloaded);
+		return new SpawnSearchResult(positions, sampled.size(), tooBright, invalidPlacement,
+				invalidMobRules, obstructed, unloaded);
 	}
 
 	private static void logScannerStatus(ServerLevel level, long gameTime) {
@@ -362,7 +368,7 @@ public final class BlackCandleZombieSpawner {
 			int spawnSearchRadius, int zombiesPerAttempt, int maxLightLevel) {
 	}
 
-	private record SpawnSearchResult(List<BlockPos> validPositions, int tooBright, int invalidPlacement,
-			int invalidMobRules, int obstructed, int unloaded) {
+	private record SpawnSearchResult(List<BlockPos> validPositions, int sampledPositions, int tooBright,
+			int invalidPlacement, int invalidMobRules, int obstructed, int unloaded) {
 	}
 }

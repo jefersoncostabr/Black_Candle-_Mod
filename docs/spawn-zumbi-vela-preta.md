@@ -22,7 +22,7 @@ O arquivo inicial é:
 - `scan_interval_seconds`: intervalo entre verificações perto dos jogadores, de 1 a 60 segundos. Com `60`, uma vela colocada ou acesa pode levar até um minuto para ser detectada.
 - `spawn_interval_seconds`: intervalo mínimo entre tentativas da mesma vela, de 1 a 86400 segundos.
 - `player_activation_radius`: distância máxima entre jogador e vela acesa, de 1 a 64 blocos.
-- `spawn_search_radius`: distância máxima entre vela e posição candidata, de 1 a 16 blocos.
+- `spawn_search_radius`: distância máxima entre vela e posição candidata, de 1 a 16 blocos. A busca amostra posições dentro da esfera e para ao encontrar locais suficientes para `zombies_per_attempt`; o orçamento máximo é de 128 tentativas por zumbi.
 - `zombies_per_attempt`: quantidade máxima gerada por tentativa, de 1 a 6.
 - `max_light_level`: nível máximo de luz local permitido na posição de spawn, de 0 a 15.
 
@@ -34,6 +34,7 @@ As distâncias são verificadas em três dimensões. O intervalo da vela começa
 - A vela precisa ser a vela preta vanilla e estar acesa.
 - É necessário haver um jogador vivo e não espectador dentro do raio de ativação.
 - A posição candidata exige luz local igual ou inferior a `max_light_level`, suporte e espaço livre. A gamerule de surgimento de mobs continua sendo respeitada.
+- A busca é limitada e não percorre mais todo o volume do raio configurado. Quando o ambiente tem poucos locais válidos, a tentativa pode gerar menos zumbis que o máximo, mesmo que exista uma posição válida fora da amostra.
 - Cada posição de vela tem seu próprio intervalo. Jogadores próximos não duplicam a tentativa.
 - As mensagens de diagnóstico, incluindo a mensagem no action bar quando um zumbi surge, só aparecem quando `/debug zumbis` está ativado.
 

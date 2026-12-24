@@ -28,6 +28,20 @@ O efeito exibe a animação de fogo do Minecraft e reproduz o crepitar periodica
 
 O Blackfire usa os mesmos desenhos do fogo do Minecraft em sprites próprios, com 1 tick por frame e um em cada quatro quadros da sequência original (8 dos 32 quadros vanilla). Em primeira pessoa, o fogo aparece mais baixo e transparente; em terceira pessoa, aparece maior. O fogo normal do jogo permanece inalterado.
 
+## Levitação
+
+Com o Blackfire ativo, salte normalmente e solte o botão de pular. Depois de já estar no ar, pressione **Pular** novamente para ativar a levitação. A pressão que produz o salto inicial nunca ativa a levitação; é necessário um pulo duplo distinto.
+
+Durante a levitação, o jogador permanece inicialmente parado na altura atual e pode continuar se movendo na horizontal. Segure **Pular** para subir mais rápido; solte para permanecer na altura. Uma pressão de **Pular** também dá um impulso extra para aumentar a altura. Segure **Agachar** para descer lentamente sem desativar a levitação; solte para ficar parado novamente. Pressione **Pular** duas vezes rapidamente para desativar a levitação; tocar o chão também a desativa.
+
+Água, chuva, retirada da vela e as demais condições que encerram o Blackfire continuam desligando o efeito.
+
+O estado de levitação é sincronizado com o cliente; a velocidade vertical é aplicada pelo lado que calcula o movimento do jogador, evitando que o salto vanilla sobrescreva a levitação.
+
+O controle utiliza a entrada final de movimento do jogador, a mesma usada pelo Minecraft e pelo painel de debug. Assim, teclado e mods de controle compartilham o estado de pular sem depender diretamente da tecla física.
+
+Se o Blackfire terminar enquanto o jogador estiver no ar, qualquer subida para imediatamente. O personagem então cai lentamente por dois segundos; após esse período, volta à gravidade normal. Se tocar o chão antes, a queda lenta termina.
+
 ## Controle
 
 O servidor detecta a ação **Agachar** enviada pelo jogo. Para usar um controle, o mod de controle precisa encaminhar esse comando de jogo; não é necessário mapear a sequência a uma tecla específica deste mod.
@@ -40,7 +54,7 @@ Para usar o impacto, a mão principal deve estar vazia ou segurando uma espada, 
 
 A explosão tem a potência, as partículas e o som de uma TNT. Criaturas recebem o dobro do empurrão de TNT, enquanto outros jogadores mantêm o empurrão normal. Quem a produziu não sofre dano nem empurrão da explosão, mas continua sujeito ao dano normal de queda. Outros mobs e jogadores atingidos recebem 0,5 ponto de dano de explosão antes de armadura e outras proteções. A explosão não cria fogo.
 
-Ao produzir o Impacto Profundo, o fogo visual do jogador aumenta, inclusive para os lados, e retorna gradativamente à escala normal do Blackfire ao longo de um segundo.
+Ao produzir o Impacto Profundo, o fogo visual do jogador aumenta, inclusive para os lados, e retorna gradativamente à escala normal do Blackfire ao longo de dois segundos.
 
 Ela só destrói diretamente os blocos listados na tag JSON `src/main/resources/data/black_candle/tags/block/deep_impact_breakable.json`: vidro e painéis, inclusive coloridos, areia, brita e as plantas da tag `black_candle:blackfire_plants`. Os blocos continuam sujeitos à resistência, alcance e regras normais da explosão; blocos dependentes podem cair ou se quebrar pelas atualizações normais do jogo. A lista pode ser alterada por datapack.
 

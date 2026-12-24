@@ -16,6 +16,9 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 public final class BlackfireClientTick {
 	private static LocalPlayer lastPlayer;
 	private static boolean attackHeld;
+	private static boolean jumpHeld;
+	private static int levitationBoostTicks;
+	private static int lastJumpTick = Integer.MIN_VALUE;
 
 	private BlackfireClientTick() {
 	}
@@ -27,6 +30,9 @@ public final class BlackfireClientTick {
 		if (player != lastPlayer) {
 			lastPlayer = player;
 			attackHeld = false;
+			jumpHeld = false;
+			levitationBoostTicks = 0;
+			lastJumpTick = Integer.MIN_VALUE;
 		}
 		if (player != null) {
 			boolean held = !minecraft.isPaused() && minecraft.isWindowActive()
@@ -35,9 +41,46 @@ public final class BlackfireClientTick {
 				ClientPacketDistributor.sendToServer(new DeepImpact.AttackInput(held));
 				attackHeld = held;
 			}
+			boolean jump = !minecraft.isPaused() && minecraft.isWindowActive()
+					&& minecraft.gui.screen() == null && player.input.keyPresses.jump();
+			boolean jumpPressed = jump && !jumpHeld;
+			boolean jumpReleased = !jump && jumpHeld;
+			if ((jumpPressed || jumpReleased) && KiFire.isVisible(player))
+				ClientPacketDistributor.sendToServer(new KiFire.LevitationInput(jump));
+			if (jumpPressed && KiFire.isVisible(player) && !player.onGround()) {
+				if (KiFire.isLevitating(player)
+						&& (lastJumpTick == Integer.MIN_VALUE || player.tickCount - lastJumpTick > 8)) {
+					levitationBoostTicks = 4;
+					var movement = player.getDeltaMovement();
+					player.setDeltaMovement(movement.x, KiFire.levitationBoostSpeed(), movement.z);
+				}
+				lastJumpTick = player.tickCount;
+			}
+			jumpHeld = jump;
 		}
 		if (player != null && !minecraft.isPaused()
 				&& KiFire.isVisible(player) && KiFireConfig.get().autoSprint())
 			player.setSprinting(true);
+		if (player != null && !minecraft.isPaused() && !player.onGround()) {
+			var movement = player.getDeltaMovement();
+			if (KiFire.isLevitating(player)) {
+				if (levitationBoostTicks > 0)
+					levitationBoostTicks--;
+				else {
+					double targetSpeed = player.input.keyPresses.shift()
+							? KiFire.levitationDescendSpeed()
+							: player.input.keyPresses.jump()
+									? KiFire.levitationHeldJumpSpeed()
+									: KiFire.levitationSpeed();
+					player.setDeltaMovement(movement.x, targetSpeed, movement.z);
+				}
+			} else if (KiFire.isSlowFalling(player)
+					&& movement.y < KiFire.exhaustedFallSpeed()) {
+				player.setDeltaMovement(movement.x, KiFire.exhaustedFallSpeed(), movement.z);
+			}
+		} else if (player != null && player.onGround()) {
+			levitationBoostTicks = 0;
+			lastJumpTick = Integer.MIN_VALUE;
+		}
 	}
 }

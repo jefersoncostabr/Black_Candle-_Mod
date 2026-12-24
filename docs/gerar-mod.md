@@ -5,6 +5,16 @@
 - JDK 25 instalado e disponível no `PATH`.
 - Executar os comandos na pasta raiz do projeto, onde estão `gradlew.bat` e `fmine.bat`.
 
+## Abrir o SKlauncher
+
+Para iniciar o SKlauncher instalado no computador, execute na raiz do projeto:
+
+```powershell
+.\abrir-sklauncher.bat
+```
+
+O script usa o Java incluído na instalação do SKlauncher e valida se o executável e o arquivo `SKlauncher.jar` existem em `%APPDATA%\SKLauncher`.
+
 ## Compilar
 
 No PowerShell, execute:

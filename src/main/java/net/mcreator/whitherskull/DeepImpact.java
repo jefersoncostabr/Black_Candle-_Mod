@@ -38,7 +38,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 @EventBusSubscriber(modid = BlackCandleMod.MODID)
 public final class DeepImpact {
 	private static final int HOLD_TICKS = 40;
-	private static final int FLAME_BURST_TICKS = 20;
+	private static final int FLAME_BURST_TICKS = 40;
 	private static final float EXPLOSION_RADIUS = 4.0F;
 	private static final AttachmentType<Long> FLAME_BURST_UNTIL = AttachmentType.builder(() -> 0L)
 			.sync(ByteBufCodecs.VAR_LONG).build();

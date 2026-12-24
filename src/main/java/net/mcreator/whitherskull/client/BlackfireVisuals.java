@@ -31,7 +31,7 @@ public final class BlackfireVisuals {
 			@Override
 			public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
 				Float scale = avatar instanceof Player player && KiFire.isVisible(player)
-						? NORMAL_FLAME_SCALE + flameBurstProgress(player) : null;
+						? NORMAL_FLAME_SCALE + 1.5F * flameBurstProgress(player) : null;
 				state.setRenderData(FLAME_SCALE, scale);
 			}
 		});
