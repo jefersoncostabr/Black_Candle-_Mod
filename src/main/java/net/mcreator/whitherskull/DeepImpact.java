@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -37,6 +38,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 @EventBusSubscriber(modid = BlackCandleMod.MODID)
 public final class DeepImpact {
 	private static final int HOLD_TICKS = 40;
+	private static final int FLAME_BURST_TICKS = 20;
 	private static final float EXPLOSION_RADIUS = 4.0F;
 	private static final AttachmentType<Long> FLAME_BURST_UNTIL = AttachmentType.builder(() -> 0L)
 			.sync(ByteBufCodecs.VAR_LONG).build();
@@ -76,9 +78,12 @@ public final class DeepImpact {
 				Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "deep_impact_flame_until"), () -> FLAME_BURST_UNTIL);
 	}
 
-	public static boolean isFlameBurst(Player player) {
+	public static float flameBurstProgress(Player player, float partialTick) {
 		Long until = player.getExistingDataOrNull(FLAME_BURST_UNTIL);
-		return until != null && player.level().getGameTime() < until;
+		if (until == null)
+			return 0.0F;
+		float remaining = Mth.clamp((until - player.level().getGameTime() - partialTick) / FLAME_BURST_TICKS, 0.0F, 1.0F);
+		return remaining * remaining * (3.0F - 2.0F * remaining);
 	}
 
 	@SubscribeEvent
@@ -123,7 +128,7 @@ public final class DeepImpact {
 	private static void trigger(ServerPlayer player, AttackGesture gesture) {
 		gesture.triggered = true;
 		ServerLevel level = (ServerLevel) player.level();
-		player.setData(FLAME_BURST_UNTIL, level.getGameTime() + 20L);
+		player.setData(FLAME_BURST_UNTIL, level.getGameTime() + FLAME_BURST_TICKS);
 		level.explode(player, null, DAMAGE_CALCULATOR, player.getX(), player.getY(), player.getZ(),
 				EXPLOSION_RADIUS, false, Level.ExplosionInteraction.TNT);
 	}

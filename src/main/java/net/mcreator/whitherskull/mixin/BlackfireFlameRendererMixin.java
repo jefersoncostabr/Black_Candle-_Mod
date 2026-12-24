@@ -23,7 +23,13 @@ public abstract class BlackfireFlameRendererMixin {
 			FeatureFrameContext context, List<FlameFeatureRenderer.Submit> submits) {
 		Float scale = submit.entityRenderState().getRenderData(BlackfireVisuals.FLAME_SCALE);
 		if (scale != null) {
-			submit.pose().scale(scale, scale, scale);
+			var state = submit.entityRenderState();
+			// Match sideways growth to vertical growth; vanilla flames start at 1.4 times the entity width.
+			float aspectRatio = state.boundingBoxWidth > 0.0F
+					? state.boundingBoxHeight / (state.boundingBoxWidth * 1.4F) : 1.0F;
+			float horizontalScale = BlackfireVisuals.NORMAL_FLAME_SCALE
+					+ (scale - BlackfireVisuals.NORMAL_FLAME_SCALE) * Math.max(1.0F, aspectRatio);
+			submit.pose().scale(horizontalScale, scale, horizontalScale);
 			fire0 = context.atlasManager().get(BlackfireSprites.FIRE_0);
 			fire1 = context.atlasManager().get(BlackfireSprites.FIRE_1);
 		}

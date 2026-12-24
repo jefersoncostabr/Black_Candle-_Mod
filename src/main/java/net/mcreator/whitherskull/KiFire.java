@@ -3,6 +3,7 @@ package net.mcreator.whitherskull;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import net.minecraft.core.BlockPos;
@@ -51,6 +52,7 @@ import net.mcreator.whitherskull.init.BlackCandleModItems;
 public final class KiFire {
 	private static final Identifier ATTACHMENT_ID = Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "ki_fire");
 	private static final Identifier SPRINT_SPEED_MODIFIER_ID = Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "ki_fire_sprint_speed");
+	private static final Identifier DEFENSE_MODIFIER_ID = Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "ki_fire_defense");
 	private static final TagKey<Block> BLACKFIRE_PLANTS = BlockTags.create(
 			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "blackfire_plants"));
 	private static final int PLANT_BREAK_RADIUS = 2;
@@ -208,6 +210,22 @@ public final class KiFire {
 			movementSpeed.removeModifier(SPRINT_SPEED_MODIFIER_ID);
 	}
 
+	private static void applyDefenses(ServerPlayer player) {
+		AttributeInstance knockbackResistance = Objects.requireNonNull(player.getAttribute(Attributes.KNOCKBACK_RESISTANCE));
+		if (!knockbackResistance.hasModifier(DEFENSE_MODIFIER_ID))
+			knockbackResistance.addTransientModifier(new AttributeModifier(DEFENSE_MODIFIER_ID, 0.1,
+					AttributeModifier.Operation.ADD_VALUE));
+		AttributeInstance burningTime = Objects.requireNonNull(player.getAttribute(Attributes.BURNING_TIME));
+		if (!burningTime.hasModifier(DEFENSE_MODIFIER_ID))
+			burningTime.addTransientModifier(new AttributeModifier(DEFENSE_MODIFIER_ID, -0.15,
+					AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+	}
+
+	private static void removeDefenses(ServerPlayer player) {
+		Objects.requireNonNull(player.getAttribute(Attributes.KNOCKBACK_RESISTANCE)).removeModifier(DEFENSE_MODIFIER_ID);
+		Objects.requireNonNull(player.getAttribute(Attributes.BURNING_TIME)).removeModifier(DEFENSE_MODIFIER_ID);
+	}
+
 	private static void playBlackfireSound(ServerPlayer player) {
 		int cooldown = FIRE_SOUND_COOLDOWN.getOrDefault(player, 0);
 		if (cooldown > 0) {
@@ -261,6 +279,7 @@ public final class KiFire {
 		}
 		player.setData(FIRE, true);
 		applySprintBuff(player, settings);
+		applyDefenses(player);
 		return true;
 	}
 
@@ -290,6 +309,7 @@ public final class KiFire {
 		if (temporaryBlackfire) {
 			ACTIVE.put(player, new State(20));
 			player.setData(FIRE, true);
+			applyDefenses(player);
 		}
 		KiFireDebug.log(player, "Starting synthetic 1-point hit from nearby " + attacker.getType()
 				+ " to verify teleport and damage cancellation");
@@ -319,6 +339,7 @@ public final class KiFire {
 	private static void stopBlackfire(ServerPlayer player) {
 		player.removeData(FIRE);
 		removeSprintSpeedBonus(player);
+		removeDefenses(player);
 		LAST_GROUND_SPRINT_SPEED.remove(player);
 		FIRE_SOUND_COOLDOWN.remove(player);
 	}
@@ -358,6 +379,7 @@ public final class KiFire {
 			transformBlackCandle(player);
 			ACTIVE.put(player, new State(settings.fireDurationTicks()));
 			player.setData(FIRE, true);
+			applyDefenses(player);
 			BlackCandleAdvancements.awardBlackfireActivated(player);
 			BlackfireBosses.recordActivation(player);
 			DeepImpact.onBlackfireActivated(player);
@@ -463,10 +485,7 @@ public final class KiFire {
 		if (event.getEntity() instanceof ServerPlayer player) {
 			ACTIVE.remove(player);
 			CROUCH_TOGGLE_GESTURES.remove(player);
-			LAST_GROUND_SPRINT_SPEED.remove(player);
-			FIRE_SOUND_COOLDOWN.remove(player);
-			player.removeData(FIRE);
-			removeSprintSpeedBonus(player);
+			stopBlackfire(player);
 		}
 	}
 

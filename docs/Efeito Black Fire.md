@@ -40,7 +40,7 @@ Para usar o impacto, a mão principal deve estar vazia ou segurando uma espada, 
 
 A explosão tem a potência, as partículas e o som de uma TNT. Criaturas recebem o dobro do empurrão de TNT, enquanto outros jogadores mantêm o empurrão normal. Quem a produziu não sofre dano nem empurrão da explosão, mas continua sujeito ao dano normal de queda. Outros mobs e jogadores atingidos recebem 0,5 ponto de dano de explosão antes de armadura e outras proteções. A explosão não cria fogo.
 
-Ao produzir o Impacto Profundo, o fogo visual do jogador aumenta temporariamente por um segundo e depois retorna à escala normal do Blackfire.
+Ao produzir o Impacto Profundo, o fogo visual do jogador aumenta, inclusive para os lados, e retorna gradativamente à escala normal do Blackfire ao longo de um segundo.
 
 Ela só destrói diretamente os blocos listados na tag JSON `src/main/resources/data/black_candle/tags/block/deep_impact_breakable.json`: vidro e painéis, inclusive coloridos, areia, brita e as plantas da tag `black_candle:blackfire_plants`. Os blocos continuam sujeitos à resistência, alcance e regras normais da explosão; blocos dependentes podem cair ou se quebrar pelas atualizações normais do jogo. A lista pode ser alterada por datapack.
 
@@ -59,6 +59,7 @@ Edite `src/main/resources/blackfire.json` e gere uma nova build do mod. Os valor
 - `jump_height_bonus_blocks`: altura adicional do pulo em blocos enquanto Blackfire estiver ativo (de `0.0` a `10.0`; padrão: `1.0`).
 - `knockback_bonus_levels`: níveis de knockback somados aos ataques enquanto Blackfire estiver ativo, inclusive desarmado (de `0` a `10`; padrão: `1`). O valor soma ao knockback da arma.
 - Durante Blackfire, o jogador recebe o equivalente a **Queda Suave I**. Esse nível é somado à proteção contra queda que ele já tiver; sem proteção, o total é nível I.
+- O jogador também recebe o equivalente a **Proteção contra Fogo I**, somado à proteção existente, e +10 pontos percentuais de resistência a empurrão, até o limite do jogo. Esses bônus terminam quando Blackfire é desativado.
 
 Se o JSON estiver ausente, inválido ou fora dos limites, os valores padrão internos são usados e o problema é registrado no log. Esses valores podem ser diferentes dos configurados no JSON: por exemplo, a duração interna é de 60 segundos e o bônus de velocidade é `0.2`, enquanto o arquivo atual define 20 segundos e `0.4`.
 

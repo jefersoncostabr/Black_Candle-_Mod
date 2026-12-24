@@ -5,9 +5,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import net.mcreator.whitherskull.DeepImpact;
 import net.mcreator.whitherskull.KiFire;
 import net.mcreator.whitherskull.client.BlackfireSprites;
+import net.mcreator.whitherskull.client.BlackfireVisuals;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -34,8 +34,8 @@ public abstract class BlackfireScreenEffectMixin {
 		}
 		pose.pushPose();
 		pose.translate(0.0F, -0.15F, 0.0F);
-		if (DeepImpact.isFlameBurst(player))
-			pose.scale(1.5F, 1.5F, 1.0F);
+		float scale = 1.0F + 0.5F * BlackfireVisuals.flameBurstProgress(player);
+		pose.scale(scale, scale, 1.0F);
 		original.call(pose, collector, sprites.get(BlackfireSprites.FIRE_1));
 		pose.popPose();
 	}
