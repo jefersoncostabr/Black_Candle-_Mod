@@ -44,7 +44,7 @@ import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 
 public class HopeBreakerItem extends TridentItem {
-	private static final float BLACKFIRE_MIN_UPWARD_ANGLE = 5.0F;
+	private static final float BLACKFIRE_MIN_UPWARD_ANGLE = 3.0F;
 	private static final double BLACKFIRE_DASH_STRENGTH = 3.0;
 	private static final int BLACKFIRE_DASH_COOLDOWN_TICKS = 20;
 	private static final Identifier BLACKFIRE_DASH_COOLDOWN = Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "hope_breaker_blackfire_dash");
@@ -84,7 +84,7 @@ public class HopeBreakerItem extends TridentItem {
 	@Override
 	public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remainingTime) {
 		if (!(entity instanceof Player player) || !KiFire.isVisible(player)
-				|| player.getXRot() > -BLACKFIRE_MIN_UPWARD_ANGLE)
+				|| (player.onGround() && player.getXRot() > -BLACKFIRE_MIN_UPWARD_ANGLE))
 			return super.releaseUsing(stack, level, entity, remainingTime);
 
 		ItemStack cooldownCheck = stack.copyWithCount(1);

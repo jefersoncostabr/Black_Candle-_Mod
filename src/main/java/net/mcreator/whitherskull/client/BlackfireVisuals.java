@@ -1,0 +1,37 @@
+package net.mcreator.whitherskull.client;
+
+import net.mcreator.whitherskull.BlackCandleMod;
+import net.mcreator.whitherskull.DeepImpact;
+import net.mcreator.whitherskull.KiFire;
+import net.minecraft.client.entity.ClientAvatarEntity;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
+
+@EventBusSubscriber(modid = BlackCandleMod.MODID, value = Dist.CLIENT)
+public final class BlackfireVisuals {
+	public static final ContextKey<Float> FLAME_SCALE = new ContextKey<>(
+			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "blackfire_flame_scale"));
+
+	private BlackfireVisuals() {
+	}
+
+	@SubscribeEvent
+	public static void registerRenderState(RegisterRenderStateModifiersEvent event) {
+		event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
+			@Override
+			public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
+				Float scale = avatar instanceof Player player && KiFire.isVisible(player)
+						? (DeepImpact.isFlameBurst(player) ? 2.3F : 1.3F) : null;
+				state.setRenderData(FLAME_SCALE, scale);
+			}
+		});
+	}
+}

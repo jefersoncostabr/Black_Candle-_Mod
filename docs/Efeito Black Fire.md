@@ -26,11 +26,23 @@ Mantenha a vela na mão esquerda durante a espera e enquanto Blackfire estiver a
 
 O efeito exibe a animação de fogo do Minecraft e reproduz o crepitar periodicamente. O fogo visual não causa dano, e o dano do tipo `ON_FIRE` é cancelado enquanto Blackfire estiver ativo; outras fontes de dano não são bloqueadas automaticamente. Água ou chuva apagam o efeito. Abrir uma tela ou perder o foco não substitui as ações de jogo dessa sequência.
 
-O Blackfire usa o fogo visual padrão do Minecraft em primeira e terceira pessoa. As animações, os frames e o atlas do fogo normal continuam controlados pelo próprio jogo.
+O Blackfire usa os mesmos desenhos do fogo do Minecraft, com animação de 1 tick por frame em sprites próprios. Em primeira pessoa, o fogo aparece mais baixo e transparente; em terceira pessoa, aparece maior. O fogo normal do jogo permanece inalterado.
 
 ## Controle
 
 O servidor detecta a ação **Agachar** enviada pelo jogo. Para usar um controle, o mod de controle precisa encaminhar esse comando de jogo; não é necessário mapear a sequência a uma tecla específica deste mod.
+
+## Impacto Profundo
+
+Segure **Atacar** enquanto completa a ativação do Blackfire para produzir o Impacto Profundo imediatamente. Com o Blackfire já ativo, segure **Atacar** por 2 segundos. Cada pressionamento produz no máximo uma explosão; solte o botão antes de usá-lo novamente. Abrir uma tela, perder o foco ou pausar cancela o pressionamento.
+
+Para usar o impacto, a mão principal deve estar vazia ou segurando uma espada, machado, lança, tridente ou maça, incluindo a Hope Breaker. A vela continua na mão secundária. Segurar outro item cancela a contagem; ao voltar para uma mão válida, é necessário completar novamente os 2 segundos. As armas aceitas estão na tag `black_candle:deep_impact_weapons`, que pode ser alterada por datapack.
+
+A explosão tem a potência, as partículas e o som de uma TNT. Criaturas recebem o dobro do empurrão de TNT, enquanto outros jogadores mantêm o empurrão normal. Quem a produziu não sofre dano nem empurrão da explosão, mas continua sujeito ao dano normal de queda. Outros mobs e jogadores atingidos recebem 0,5 ponto de dano de explosão antes de armadura e outras proteções. A explosão não cria fogo.
+
+Ao produzir o Impacto Profundo, o fogo visual do jogador aumenta temporariamente por um segundo e depois retorna à escala normal do Blackfire.
+
+Ela só destrói diretamente os blocos listados na tag JSON `src/main/resources/data/black_candle/tags/block/deep_impact_breakable.json`: vidro e painéis, inclusive coloridos, areia, brita e as plantas da tag `black_candle:blackfire_plants`. Os blocos continuam sujeitos à resistência, alcance e regras normais da explosão; blocos dependentes podem cair ou se quebrar pelas atualizações normais do jogo. A lista pode ser alterada por datapack.
 
 ## Configuração
 
@@ -54,9 +66,9 @@ Com menos de 3 pontos de fome, o bônus especial de velocidade e todas as exaust
 
 ## Impulso da Hope Breaker
 
-Com Blackfire ativo e a Hope Breaker na mão, segure e solte o botão de uso enquanto olha pelo menos 5° acima do horizonte. Após a carga normal do tridente, o jogador recebe um impulso equivalente a Correnteza III, sem precisar de água ou do encantamento. Cada impulso consome um ponto de durabilidade e tem intervalo de um segundo.
+Com Blackfire ativo e a Hope Breaker na mão, segure e solte o botão de uso. No chão, olhe pelo menos 3° acima do horizonte; no ar, qualquer ângulo funciona. Após a carga normal do tridente, o jogador recebe um impulso equivalente a Correnteza III, sem precisar de água ou do encantamento. Cada impulso consome um ponto de durabilidade e tem intervalo de um segundo.
 
-Se o jogador olhar abaixo desse ângulo ou Blackfire não estiver ativo, a Hope Breaker é lançada normalmente, respeitando Lealdade. A espera do impulso não impede esse lançamento. Correnteza continua indisponível como encantamento para a Hope Breaker.
+Se o jogador estiver no chão e olhar abaixo desse ângulo, ou se Blackfire não estiver ativo, a Hope Breaker é lançada normalmente, respeitando Lealdade. A espera do impulso não impede esse lançamento. Correnteza continua indisponível como encantamento para a Hope Breaker.
 
 Após lançar a Hope Breaker, segure uma vela preta na mão esquerda para ver o projétil com um contorno como o da flecha espectral, inclusive através de blocos. O destaque é visível apenas para quem lançou a arma e não exige Blackfire ativo. Ao retirar a vela, o contorno especial desaparece. Como outras entidades, o projétil precisa estar carregado e dentro da distância de renderização.
 

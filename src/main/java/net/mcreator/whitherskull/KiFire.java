@@ -116,8 +116,10 @@ public final class KiFire {
 		}
 
 		for (var level : event.getServer().getAllLevels()) {
-			for (ServerPlayer player : level.players())
+			for (ServerPlayer player : level.players()) {
 				updateCrouchToggle(player);
+				DeepImpact.tick(player);
+			}
 		}
 	}
 
@@ -358,6 +360,7 @@ public final class KiFire {
 			player.setData(FIRE, true);
 			BlackCandleAdvancements.awardBlackfireActivated(player);
 			BlackfireBosses.recordActivation(player);
+			DeepImpact.onBlackfireActivated(player);
 			KiFireDebug.log(player, "Blackfire activated by crouch toggle for "
 					+ settings.fireDurationSeconds() + "s");
 		} else {
