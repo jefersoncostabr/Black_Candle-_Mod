@@ -8,7 +8,5 @@
   "auto_sprint": true,
   "sprint_speed_bonus": 0.4,
   "jump_height_bonus_blocks": 1.0,
-  "knockback_bonus_levels": 1,
-  "fire_visual_scale": 1.3,
-  "fire_first_person_scale": 0.8
+  "knockback_bonus_levels": 1
 }
