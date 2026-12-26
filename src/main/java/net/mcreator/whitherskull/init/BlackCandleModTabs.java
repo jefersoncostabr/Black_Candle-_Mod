@@ -22,6 +22,8 @@ public class BlackCandleModTabs {
 	public static void buildTabContentsVanilla(BuildCreativeModeTabContentsEvent tabData) {
 		if (tabData.getTabKey() == CreativeModeTabs.COMBAT) {
 			tabData.accept(BlackCandleModItems.HOPE_BREAKER.get());
+		} else if (tabData.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
+			tabData.accept(BlackCandleModBlocks.BANCADA_CANDDLE.get().asItem());
 		}
 	}
 }

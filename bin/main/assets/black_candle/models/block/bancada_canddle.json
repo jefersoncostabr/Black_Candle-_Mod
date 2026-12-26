@@ -1,0 +1,11 @@
+{
+  "parent": "black_candle:custom/bancadacanddle_-_converted",
+  "textures": {
+    "all": "black_candle:block/bancadacanddle",
+    "particle": "black_candle:block/bancadacanddle",
+    "0": "black_candle:block/bancadacanddle",
+    "1": "black_candle:block/bancadacanddle_top",
+    "2": "black_candle:block/bancadacanddle_left",
+    "3": "black_candle:block/bancadacanddle_right"
+  }
+}

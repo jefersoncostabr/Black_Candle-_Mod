@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:candles",
+    "minecraft:crafting_table"
+  ],
+  "result": {
+    "id": "black_candle:bancada_canddle",
+    "count": 1
+  }
+}

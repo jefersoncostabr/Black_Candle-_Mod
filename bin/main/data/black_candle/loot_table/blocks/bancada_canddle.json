@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "black_candle:blocks/bancada_canddle",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "black_candle:bancada_canddle"
+        }
+      ]
+    }
+  ]
+}

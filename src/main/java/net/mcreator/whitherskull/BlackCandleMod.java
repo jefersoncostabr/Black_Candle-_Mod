@@ -21,7 +21,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.FriendlyByteBuf;
 
 import net.mcreator.whitherskull.init.BlackCandleModTabs;
+import net.mcreator.whitherskull.init.BlackCandleModMenus;
 import net.mcreator.whitherskull.init.BlackCandleModItems;
+import net.mcreator.whitherskull.init.BlackCandleModBlocks;
+import net.mcreator.whitherskull.init.BlackCandleModBlockEntities;
 
 import javax.annotation.Nullable;
 
@@ -49,8 +52,11 @@ public class BlackCandleMod {
 		// End of user code block mod constructor
 		NeoForge.EVENT_BUS.register(this);
 		modEventBus.addListener(this::registerNetworking);
+		BlackCandleModBlocks.REGISTRY.register(modEventBus);
+		BlackCandleModBlockEntities.REGISTRY.register(modEventBus);
 		BlackCandleModItems.REGISTRY.register(modEventBus);
 		BlackCandleModTabs.REGISTRY.register(modEventBus);
+		BlackCandleModMenus.REGISTRY.register(modEventBus);
 		// Start of user code block mod init
 		// End of user code block mod init
 	}

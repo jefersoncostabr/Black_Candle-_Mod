@@ -1,0 +1,33 @@
+{
+  "_fv": 92,
+  "_type": "recipe",
+  "definition": {
+    "recipeType": "Crafting",
+    "recipeRetstackSize": 1,
+    "group": "",
+    "unlockingItems": [
+      "CUSTOM:HopeBreaker",
+      "Blocks.CRAFTING_TABLE",
+      "Blocks.CANDLE#16"
+    ],
+    "cookingBookCategory": "MISC",
+    "xpReward": 0.0,
+    "cookingTime": 200,
+    "craftingBookCategory": "MISC",
+    "recipeShapeless": true,
+    "recipeSlots": [
+      "",
+      "",
+      "",
+      "",
+      "Blocks.CANDLE",
+      "",
+      "",
+      "Blocks.CRAFTING_TABLE",
+      ""
+    ],
+    "recipeReturnStack": "CUSTOM:BancadaCanddle",
+    "name": "bancada_canddle_rcp",
+    "namespace": "mod"
+  }
+}

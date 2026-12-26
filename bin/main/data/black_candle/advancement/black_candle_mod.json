@@ -1,6 +1,6 @@
 {
-  "parent": "black_candle:place_black_candle",
   "display": {
+    "background": "minecraft:block/stone",
     "icon": {
       "id": "minecraft:black_candle"
     },
@@ -17,20 +17,7 @@
   },
   "criteria": {
     "black_candle_mod_0": {
-      "trigger": "minecraft:item_used_on_block",
-      "conditions": {
-        "location": {
-          "type": "minecraft:location_check",
-          "predicate": {
-            "block": {
-              "blocks": "minecraft:black_candle",
-              "state": {
-                "lit": "true"
-              }
-            }
-          }
-        }
-      }
+      "trigger": "minecraft:impossible"
     }
   }
 }

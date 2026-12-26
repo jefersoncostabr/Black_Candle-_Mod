@@ -1,0 +1,13 @@
+{
+  "mappings": {
+    "default": {
+      "name": "default",
+      "map": {
+        "0": "bancadacanddle",
+        "1": "bancadacanddle_top",
+        "2": "bancadacanddle_left",
+        "3": "bancadacanddle_right"
+      }
+    }
+  }
+}

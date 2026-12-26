@@ -1,0 +1,239 @@
+{
+  "mod_elements": [
+    {
+      "name": "Whitherskullrcp",
+      "type": "recipe",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "whitherskullrcp",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/recipe/whitherskullrcp.json",
+          "src/main/resources/data/black_candle/advancement/recipes/whitherskullrcp.json"
+        ]
+      }
+    },
+    {
+      "name": "Star",
+      "type": "recipe",
+      "compiles": true,
+      "locked_code": true,
+      "registry_name": "star",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/recipe/nether_star_rcp.json",
+          "src/main/resources/data/black_candle/advancement/recipes/star.json"
+        ]
+      }
+    },
+    {
+      "name": "BlackCandleCrafting",
+      "type": "code",
+      "compiles": true,
+      "locked_code": true,
+      "registry_name": "black_candle_crafting",
+      "metadata": {
+        "files": [
+          "src/main/java/net/mcreator/whitherskull/BlackCandleCrafting.java"
+        ]
+      }
+    },
+    {
+      "name": "EnderPearlRcp",
+      "type": "recipe",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "ender_pearl_rcp",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/recipe/ender_pearl_rcp.json",
+          "src/main/resources/data/black_candle/advancement/recipes/ender_pearl_rcp.json"
+        ]
+      }
+    },
+    {
+      "name": "EndCrystalRcp",
+      "type": "recipe",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "end_crystal_rcp",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/recipe/end_crystal_rcp.json",
+          "src/main/resources/data/black_candle/advancement/recipes/end_crystal_rcp.json"
+        ]
+      }
+    },
+    {
+      "name": "BlackCandleMod",
+      "type": "achievement",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "black_candle_mod",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/advancement/black_candle_mod.json"
+        ]
+      }
+    },
+    {
+      "name": "HopeBreaker",
+      "type": "tool",
+      "compiles": true,
+      "locked_code": true,
+      "registry_name": "hope_breaker",
+      "metadata": {
+        "files": [
+          "src/main/java/net/mcreator/whitherskull/item/HopeBreakerItem.java",
+          "src/main/resources/assets/black_candle/items/hope_breaker.json",
+          "src/main/resources/assets/black_candle/models/item/hope_breaker.json"
+        ]
+      }
+    },
+    {
+      "name": "HopeBreakerRcp",
+      "type": "recipe",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "hope_breaker_rcp",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/recipe/hope_breaker_rcp.json",
+          "src/main/resources/data/black_candle/advancement/recipes/hope_breaker_rcp.json"
+        ]
+      }
+    },
+    {
+      "name": "BancadaCanddle",
+      "type": "block",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "bancada_canddle",
+      "metadata": {
+        "files": [
+          "src/main/resources/assets/black_candle/models/item/bancada_canddle.json",
+          "src/main/resources/assets/black_candle/models/block/bancada_canddle.json",
+          "src/main/resources/data/black_candle/loot_table/blocks/bancada_canddle.json",
+          "src/main/resources/assets/black_candle/blockstates/bancada_canddle.json",
+          "src/main/resources/assets/black_candle/items/bancada_canddle.json",
+          "src/main/java/net/mcreator/whitherskull/block/BancadaCanddleBlock.java"
+        ]
+      }
+    },
+    {
+      "name": "BancadaCanddleRcp",
+      "type": "recipe",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "bancada_canddle_rcp",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/advancement/recipes/bancada_canddle_rcp.json",
+          "src/main/resources/data/black_candle/recipe/bancada_canddle_rcp.json"
+        ]
+      }
+    },
+    {
+      "name": "BancadaCanddleGui",
+      "type": "gui",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "bancada_canddle_gui",
+      "metadata": {
+        "files": [
+          "src/main/java/net/mcreator/whitherskull/world/inventory/BancadaCanddleGuiMenu.java",
+          "src/main/java/net/mcreator/whitherskull/client/gui/BancadaCanddleGuiScreen.java"
+        ]
+      }
+    },
+    {
+      "name": "BancadaCanddleTick",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "bancada_canddle_tick",
+      "metadata": {
+        "dependencies": [],
+        "files": [
+          "src/main/java/net/mcreator/whitherskull/procedures/BancadaCanddleTickProcedure.java"
+        ]
+      }
+    },
+    {
+      "name": "BancadaCanddleFlameCondition",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "bancada_canddle_flame_condition",
+      "metadata": {
+        "dependencies": [],
+        "files": [
+          "src/main/java/net/mcreator/whitherskull/procedures/BancadaCanddleFlameConditionProcedure.java"
+        ]
+      }
+    },
+    {
+      "name": "BancadaCanddleFlameIndex",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "bancada_canddle_flame_index"
+    }
+  ],
+  "variable_elements": [],
+  "sound_elements": [],
+  "tag_elements": {
+    "ITEMS:minecraft:swords": [
+      "~HopeBreaker@CUSTOM:HopeBreaker"
+    ],
+    "ITEMS:black_candle:hope_breaker_repair_items": [
+      "~HopeBreaker@Blocks.CANDLE#16",
+      "~HopeBreaker@Items.ROTTEN_FLESH"
+    ],
+    "BLOCKS:minecraft:blocks_motion_no_leaves": [
+      "~BancadaCanddle@CUSTOM:BancadaCanddle"
+    ]
+  },
+  "tab_element_order": {},
+  "language_map": {
+    "en_us": {
+      "advancements.black_candle_mod.descr": "You play whith Devil!",
+      "advancements.black_candle_mod.title": "Black Candle Mod",
+      "item.black_candle.hope_breaker": "Hope Breaker",
+      "item.black_candle.bancada_canddle": "Bancada Canddle"
+    }
+  },
+  "metadata": {
+    "files": [
+      "src/main/java/net/mcreator/whitherskull/init/BlackCandleModMenus.java",
+      "src/main/java/net/mcreator/whitherskull/init/BlackCandleModScreens.java",
+      "src/main/java/net/mcreator/whitherskull/network/MenuStateUpdateMessage.java",
+      "src/main/java/net/mcreator/whitherskull/init/BlackCandleModItems.java",
+      "src/main/java/net/mcreator/whitherskull/init/BlackCandleModBlocks.java",
+      "src/main/resources/pack.mcmeta",
+      "src/main/java/net/mcreator/whitherskull/BlackCandleMod.java",
+      "src/main/java/net/mcreator/whitherskull/init/BlackCandleModTabs.java",
+      "src/main/resources/META-INF/neoforge.mods.toml"
+    ]
+  },
+  "foldersRoot": {
+    "name": "~",
+    "children": []
+  },
+  "workspaceSettings": {
+    "modid": "black_candle",
+    "modName": "Black Candle",
+    "version": "1.0.0",
+    "author": "MCreator",
+    "websiteURL": "https://mcreator.net",
+    "license": "Not specified",
+    "serverSideOnly": false,
+    "requiredMods": [],
+    "dependencies": [],
+    "dependants": [],
+    "mcreatorDependencies": [],
+    "currentGenerator": "neoforge-26.3",
+    "modElementsPackage": "net.mcreator.whitherskull"
+  },
+  "mcreatorVersion": 202600349611
+}

@@ -17,8 +17,13 @@ public final class HopeBreakerEnchantments {
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void onAnvilUpdate(AnvilUpdateEvent event) {
 		ItemStack result = event.getOutput();
-		if (result.is(BlackCandleModItems.HOPE_BREAKER.get())
-				&& riptideLevel(result) > riptideLevel(event.getLeft()))
+		if (!result.is(BlackCandleModItems.HOPE_BREAKER.get()))
+			return;
+
+		if (!event.getRight().isEmpty() && event.getXpCost() > 0)
+			event.setXpCost(Math.max(1, (event.getXpCost() + 1) / 2));
+
+		if (riptideLevel(result) > riptideLevel(event.getLeft()))
 			event.setCanceled(true);
 	}
 
