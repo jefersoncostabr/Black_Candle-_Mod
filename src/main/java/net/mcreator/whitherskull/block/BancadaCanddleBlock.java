@@ -86,6 +86,8 @@ public class BancadaCanddleBlock extends Block implements EntityBlock, BlackCand
 	}
 
 	private InteractionResult openGui(Level world, BlockPos pos, Player entity) {
+		if (!world.isClientSide())
+			world.scheduleTick(pos, this, 1);
 		if (entity instanceof ServerPlayer player) {
 			player.openMenu(new MenuProvider() {
 				@Override

@@ -100,7 +100,7 @@ public class BancadaCanddleGuiMenu extends AbstractContainerMenu implements Blac
 				}
 			}
 		}
-		this.customSlots.put(0, this.addSlot(new ResourceHandlerSlot(internal, this::setItemInSlot, 0, 62, 66) {
+		this.customSlots.put(0, this.addSlot(new ResourceHandlerSlot(internal, this::setItemInSlot, 0, 62, 57) {
 			private final int slot = 0;
 			private int x = BancadaCanddleGuiMenu.this.x;
 			private int y = BancadaCanddleGuiMenu.this.y;
@@ -110,7 +110,7 @@ public class BancadaCanddleGuiMenu extends AbstractContainerMenu implements Blac
 				return Items.ROTTEN_FLESH == stack.getItem();
 			}
 		}));
-		this.customSlots.put(1, this.addSlot(new ResourceHandlerSlot(internal, this::setItemInSlot, 1, 98, 48) {
+		this.customSlots.put(1, this.addSlot(new ResourceHandlerSlot(internal, this::setItemInSlot, 1, 116, 30) {
 			private final int slot = 1;
 			private int x = BancadaCanddleGuiMenu.this.x;
 			private int y = BancadaCanddleGuiMenu.this.y;
@@ -120,7 +120,7 @@ public class BancadaCanddleGuiMenu extends AbstractContainerMenu implements Blac
 				return false;
 			}
 		}));
-		this.customSlots.put(2, this.addSlot(new ResourceHandlerSlot(internal, this::setItemInSlot, 2, 62, 30) {
+		this.customSlots.put(2, this.addSlot(new ResourceHandlerSlot(internal, this::setItemInSlot, 2, 62, 21) {
 			private final int slot = 2;
 			private int x = BancadaCanddleGuiMenu.this.x;
 			private int y = BancadaCanddleGuiMenu.this.y;

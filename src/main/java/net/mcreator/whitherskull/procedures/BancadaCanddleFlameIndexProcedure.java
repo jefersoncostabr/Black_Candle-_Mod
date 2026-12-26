@@ -12,9 +12,9 @@ public class BancadaCanddleFlameIndexProcedure {
 			burnTime = 200;
 		}
 		if (burnTime < 1) {
-			return 13;
+			return 55;
 		}
-		return 13 - Math.floor(((burnTime - 1) * 13) / 200);
+		return (13 - Math.floor(((burnTime - 1) * 14) / 200)) * 4 + (Math.floor((200 - burnTime) / 3) - Math.floor(Math.floor((200 - burnTime) / 3) / 4) * 4);
 	}
 
 	private static double getBlockNBTNumber(LevelAccessor world, BlockPos pos, String tag) {

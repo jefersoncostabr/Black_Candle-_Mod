@@ -25,7 +25,7 @@
           },
           "dropItemsWhenNotBound": false,
           "x": 187,
-          "y": 102,
+          "y": 93,
           "locked": false
         }
       },
@@ -37,8 +37,8 @@
             "fixedValue": false
           },
           "dropItemsWhenNotBound": true,
-          "x": 223,
-          "y": 84,
+          "x": 241,
+          "y": 66,
           "locked": false
         }
       },
@@ -57,7 +57,7 @@
           },
           "dropItemsWhenNotBound": false,
           "x": 187,
-          "y": 66,
+          "y": 57,
           "locked": false
         }
       },
@@ -71,8 +71,8 @@
             "fixedValue": 0.0,
             "name": "BancadaCanddleFlameIndex"
           },
-          "x": 190,
-          "y": 87,
+          "x": 189,
+          "y": 77,
           "locked": false
         }
       }
@@ -82,7 +82,7 @@
       "spacingY": 9,
       "offsetX": 0,
       "offsetY": 0,
-      "snapOnGrid": true
+      "snapOnGrid": false
     }
   }
 }
