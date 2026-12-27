@@ -26,6 +26,8 @@ public final class BlackfireVisuals {
 			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "blackfire_flight_body_tilt"));
 	public static final ContextKey<Float> FLAME_ROTATION_X = new ContextKey<>(
 			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "blackfire_flame_rotation_x"));
+	public static final ContextKey<Float> FLAME_ROTATION_Y = new ContextKey<>(
+			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "blackfire_flame_rotation_y"));
 
 	private BlackfireVisuals() {
 	}
@@ -46,8 +48,10 @@ public final class BlackfireVisuals {
 							|| localPlayer.input.keyPresses.backward() || localPlayer.input.keyPresses.left()
 							|| localPlayer.input.keyPresses.right());
 					if (horizontalInput || movement.horizontalDistanceSqr() > 0.000001) {
-						Vec3 facing = player.getLookAngle();
-						double forwardSpeed = movement.x * facing.x + movement.z * facing.z;
+						double bodyYaw = Math.toRadians(player.yBodyRot);
+						double forwardX = -Math.sin(bodyYaw);
+						double forwardZ = Math.cos(bodyYaw);
+						double forwardSpeed = movement.x * forwardX + movement.z * forwardZ;
 						boolean flyingBackward = forwardSpeed < -0.0001;
 						if (localPlayer == player && localPlayer.input.keyPresses.backward()
 								&& !localPlayer.input.keyPresses.forward())
@@ -60,6 +64,12 @@ public final class BlackfireVisuals {
 						&& KiFire.isLevitating(player)
 						? (float) Math.PI - (bodyTilt == null ? 0.0F : bodyTilt) : null;
 				state.setRenderData(FLAME_ROTATION_X, flameRotation);
+				Float flameYaw = null;
+				if (avatar instanceof Player player && KiFire.isVisible(player)) {
+					float cameraYaw = Minecraft.getInstance().gameRenderer.mainCamera().yRot();
+					flameYaw = (float) Math.toRadians(Math.IEEEremainder(cameraYaw - player.yBodyRot, 360.0));
+				}
+				state.setRenderData(FLAME_ROTATION_Y, flameYaw);
 			}
 		});
 	}

@@ -48,10 +48,18 @@ public abstract class BlackfireFlameRendererMixin {
 					+ (scale - BlackfireVisuals.NORMAL_FLAME_SCALE) * Math.max(1.0F, aspectRatio);
 			submit.pose().scale(horizontalScale, scale, horizontalScale);
 			Float flameRotation = state.getRenderData(BlackfireVisuals.FLAME_ROTATION_X);
-			if (flameRotation != null) {
+			Float flameYaw = state.getRenderData(BlackfireVisuals.FLAME_ROTATION_Y);
+			if (flameRotation != null || flameYaw != null) {
+				Quaternionf rotation = flameYaw == null
+						? new Quaternionf(submit.rotation())
+						: new Quaternionf().rotationY(flameYaw).mul(submit.rotation());
+				if (flameRotation != null)
+					rotation.rotateX(flameRotation);
+
+				if (flameRotation != null) {
 				// The inverted flame should start at the player's head and extend down the body.
 				submit.pose().translate(0.0F, state.boundingBoxHeight / scale, 0.0F);
-				Quaternionf rotation = new Quaternionf(submit.rotation()).rotateX(flameRotation);
+				}
 				submit = new FlameFeatureRenderer.Submit(submit.pose(), state, rotation);
 			}
 			fire0 = context.atlasManager().get(BlackfireSprites.FIRE_0);
