@@ -21,7 +21,8 @@
     "BlackfireScreenEffectMixin",
     "EntityBlackfireFlameMixin",
     "HopeBreakerProjectileRendererMixin",
-    "LocalPlayerKiFireSprintMixin"
+    "LocalPlayerKiFireSprintMixin",
+    "PlayerModelBlackfireFlightMixin"
   ],
   "injectors": {
     "defaultRequire": 1
