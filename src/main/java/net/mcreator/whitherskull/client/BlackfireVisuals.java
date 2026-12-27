@@ -24,6 +24,8 @@ public final class BlackfireVisuals {
 			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "blackfire_flame_scale"));
 	public static final ContextKey<Float> FLIGHT_BODY_TILT = new ContextKey<>(
 			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "blackfire_flight_body_tilt"));
+	public static final ContextKey<Float> FLAME_ROTATION_X = new ContextKey<>(
+			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "blackfire_flame_rotation_x"));
 
 	private BlackfireVisuals() {
 	}
@@ -43,10 +45,21 @@ public final class BlackfireVisuals {
 					boolean horizontalInput = localPlayer == player && (localPlayer.input.keyPresses.forward()
 							|| localPlayer.input.keyPresses.backward() || localPlayer.input.keyPresses.left()
 							|| localPlayer.input.keyPresses.right());
-					if (horizontalInput || movement.horizontalDistanceSqr() > 0.000001)
-						bodyTilt = (float) Math.PI / 4.0F;
+					if (horizontalInput || movement.horizontalDistanceSqr() > 0.000001) {
+						Vec3 facing = player.getLookAngle();
+						double forwardSpeed = movement.x * facing.x + movement.z * facing.z;
+						boolean flyingBackward = forwardSpeed < -0.0001;
+						if (localPlayer == player && localPlayer.input.keyPresses.backward()
+								&& !localPlayer.input.keyPresses.forward())
+							flyingBackward = true;
+						bodyTilt = (flyingBackward ? -1.0F : 1.0F) * (float) Math.PI / 4.0F;
+					}
 				}
 				state.setRenderData(FLIGHT_BODY_TILT, bodyTilt);
+				Float flameRotation = avatar instanceof Player player && KiFire.isVisible(player)
+						&& KiFire.isLevitating(player)
+						? (float) Math.PI - (bodyTilt == null ? 0.0F : bodyTilt) : null;
+				state.setRenderData(FLAME_ROTATION_X, flameRotation);
 			}
 		});
 	}
