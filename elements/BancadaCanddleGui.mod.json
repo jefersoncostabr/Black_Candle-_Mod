@@ -65,7 +65,7 @@
         "type": "sprite",
         "data": {
           "sprite": "foguinho_sprite.png",
-          "spritesCount": 14,
+          "spritesCount": 56,
           "displayCondition": "BancadaCanddleFlameCondition",
           "spriteIndex": {
             "fixedValue": 0.0,

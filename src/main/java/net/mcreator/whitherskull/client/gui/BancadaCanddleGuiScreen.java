@@ -51,7 +51,7 @@ public class BancadaCanddleGuiScreen extends AbstractContainerScreen<BancadaCand
 		super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
 		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 		if (BancadaCanddleFlameConditionProcedure.execute(world, x, y, z)) {
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SPRITE_0, this.leftPos + 63, this.topPos + 40, 0, Mth.clamp((int) BancadaCanddleFlameIndexProcedure.execute(world, x, y, z) * 56, 0, 728), 14, 56, 14, 784);
+			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SPRITE_0, this.leftPos + 64, this.topPos + 50, 0, Mth.clamp((int) BancadaCanddleFlameIndexProcedure.execute(world, x, y, z) * 14, 0, 770), 14, 14, 14, 784);
 		}
 	}
 

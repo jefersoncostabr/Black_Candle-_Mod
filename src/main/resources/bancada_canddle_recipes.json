@@ -1,0 +1,12 @@
+[
+  {
+    "input": "minecraft:slime_ball",
+    "result": "minecraft:ender_pearl",
+    "time": 200
+  },
+  {
+    "input": "minecraft:skeleton_skull",
+    "result": "minecraft:wither_skeleton_skull",
+    "time": 200
+  }
+]

@@ -138,7 +138,7 @@
       "name": "BancadaCanddleGui",
       "type": "gui",
       "compiles": true,
-      "locked_code": false,
+      "locked_code": true,
       "registry_name": "bancada_canddle_gui",
       "metadata": {
         "files": [
@@ -151,7 +151,7 @@
       "name": "BancadaCanddleTick",
       "type": "procedure",
       "compiles": true,
-      "locked_code": false,
+      "locked_code": true,
       "registry_name": "bancada_canddle_tick",
       "metadata": {
         "dependencies": [

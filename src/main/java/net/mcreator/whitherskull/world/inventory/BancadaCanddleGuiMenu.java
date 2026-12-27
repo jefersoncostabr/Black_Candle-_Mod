@@ -28,6 +28,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.core.BlockPos;
 
 import net.mcreator.whitherskull.init.BlackCandleModMenus;
+import net.mcreator.whitherskull.procedures.BancadaCanddleTickProcedure;
 
 import java.util.function.Supplier;
 import java.util.Map;
@@ -127,7 +128,7 @@ public class BancadaCanddleGuiMenu extends AbstractContainerMenu implements Blac
 
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return Items.SLIME_BALL == stack.getItem();
+				return BancadaCanddleTickProcedure.acceptsInput(stack);
 			}
 		}));
 		for (int si = 0; si < 3; ++si)
