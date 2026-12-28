@@ -238,6 +238,33 @@
         ],
         "return_type": "number"
       }
+    },
+    {
+      "name": "CoracaoObscuro",
+      "type": "item",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "coracao_obscuro",
+      "metadata": {
+        "files": [
+          "src/main/resources/assets/black_candle/items/coracao_obscuro.json",
+          "src/main/resources/assets/black_candle/models/item/coracao_obscuro_gui.json",
+          "src/main/java/net/mcreator/whitherskull/item/CoracaoObscuroItem.java",
+          "src/main/resources/assets/black_candle/models/item/coracao_obscuro.json"
+        ]
+      }
+    },
+    {
+      "name": "CoracaoObscuroRcp",
+      "type": "recipe",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "coracao_obscuro_rcp",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/black_candle/recipe/coracao_obscuro_rcp.json"
+        ]
+      }
     }
   ],
   "variable_elements": [],
@@ -252,6 +279,9 @@
     ],
     "BLOCKS:minecraft:blocks_motion_no_leaves": [
       "~BancadaCanddle@CUSTOM:BancadaCanddle"
+    ],
+    "ITEMS:minecraft:meat": [
+      "~CoracaoObscuro@CUSTOM:CoracaoObscuro"
     ]
   },
   "tab_element_order": {},
@@ -260,7 +290,8 @@
       "advancements.black_candle_mod.descr": "You play whith Devil!",
       "advancements.black_candle_mod.title": "Black Candle Mod",
       "item.black_candle.hope_breaker": "Hope Breaker",
-      "item.black_candle.bancada_canddle": "Bancada Canddle"
+      "item.black_candle.bancada_canddle": "Bancada Canddle",
+      "item.black_candle.coracao_obscuro": "Coracao Obscuro"
     }
   },
   "metadata": {

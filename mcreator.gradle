@@ -1,0 +1,45 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// Convert selected MCreator recipes in the processed resources. Keep the
+// source JSON intact so MCreator can continue to edit the recipes normally.
+tasks.named('processResources').configure {
+	doLast {
+		File resourcesDir = destinationDir
+		def slurper = new JsonSlurper()
+		[
+			[config: 'conditional_crafting_recipes.json', types: [
+				'minecraft:crafting_shaped': 'black_candle:black_candle_crafting',
+				'minecraft:crafting_shapeless': 'black_candle:black_candle_crafting_shapeless'
+			]],
+			[config: 'conditional_blasting_recipes.json', types: [
+				'minecraft:blasting': 'black_candle:conditional_blasting'
+			]]
+		].each { selection ->
+			File configFile = new File(resourcesDir, selection.config)
+			if (!configFile.isFile())
+				throw new GradleException("Missing conditional recipe list: ${selection.config}")
+
+			def config = slurper.parse(configFile)
+			if (!(config.recipes instanceof List))
+				throw new GradleException("${selection.config} must contain a recipes array")
+			Set<String> seen = [] as Set
+			config.recipes.each { String recipeId ->
+				if (!(recipeId ==~ '[a-z0-9_.-]+:[a-z0-9_./-]+'))
+					throw new GradleException("Invalid recipe ID '${recipeId}' in ${selection.config}")
+				if (!seen.add(recipeId))
+					throw new GradleException("Duplicate recipe ID '${recipeId}' in ${selection.config}")
+				String[] parts = recipeId.split(':', 2)
+				File recipeFile = new File(resourcesDir, "data/${parts[0]}/recipe/${parts[1]}.json")
+				if (!recipeFile.isFile())
+					throw new GradleException("Recipe ${recipeId} listed in ${selection.config} was not found")
+				def recipe = slurper.parse(recipeFile)
+				String conditionalType = selection.types[recipe.type]
+				if (conditionalType == null)
+					throw new GradleException("Recipe ${recipeId} has unsupported type '${recipe.type}' for ${selection.config}")
+				recipe.type = conditionalType
+				recipeFile.setText(JsonOutput.prettyPrint(JsonOutput.toJson(recipe)) + '\n', 'UTF-8')
+			}
+		}
+	}
+}

@@ -24,6 +24,8 @@ public class BlackCandleModTabs {
 			tabData.accept(BlackCandleModItems.HOPE_BREAKER.get());
 		} else if (tabData.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
 			tabData.accept(BlackCandleModBlocks.BANCADA_CANDDLE.get().asItem());
+		} else if (tabData.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+			tabData.accept(BlackCandleModItems.CORACAO_OBSCURO.get());
 		}
 	}
 }

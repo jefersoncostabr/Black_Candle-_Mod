@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aba",
+    "aca",
+    "ded"
+  ],
+  "key": {
+    "a": "minecraft:rotten_flesh",
+    "b": "minecraft:wither_skeleton_skull",
+    "c": "minecraft:ender_eye",
+    "d": "minecraft:magma_block",
+    "e": "minecraft:bone"
+  },
+  "result": {
+    "id": "black_candle:coracao_obscuro",
+    "count": 1
+  }
+}

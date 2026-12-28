@@ -8,5 +8,10 @@
     "input": "minecraft:skeleton_skull",
     "result": "minecraft:wither_skeleton_skull",
     "time": 200
+  },
+  {
+    "input": "#black_candle:meats",
+    "result": "minecraft:rotten_flesh",
+    "time": 50
   }
 ]

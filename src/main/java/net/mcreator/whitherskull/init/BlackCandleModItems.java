@@ -13,6 +13,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.entity.EquipmentSlot;
 
 import net.mcreator.whitherskull.item.HopeBreakerItem;
+import net.mcreator.whitherskull.item.CoracaoObscuroItem;
 import net.mcreator.whitherskull.BlackCandleMod;
 
 import java.util.function.Function;
@@ -21,9 +22,11 @@ public class BlackCandleModItems {
 	public static final DeferredRegister.Items REGISTRY = DeferredRegister.createItems(BlackCandleMod.MODID);
 	public static final DeferredItem<Item> HOPE_BREAKER;
 	public static final DeferredItem<Item> BANCADA_CANDDLE;
+	public static final DeferredItem<Item> CORACAO_OBSCURO;
 	static {
 		HOPE_BREAKER = register("hope_breaker", HopeBreakerItem::new);
 		BANCADA_CANDDLE = block(BlackCandleModBlocks.BANCADA_CANDDLE);
+		CORACAO_OBSCURO = register("coracao_obscuro", CoracaoObscuroItem::new);
 	}
 	// Start of user code block custom items
 	public static final DeferredItem<Item> CURSED_BLACK_CANDLE = register("cursed_black_candle",

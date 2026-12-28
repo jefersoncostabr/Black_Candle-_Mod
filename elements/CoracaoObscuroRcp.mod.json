@@ -1,0 +1,29 @@
+{
+  "_fv": 92,
+  "_type": "recipe",
+  "definition": {
+    "recipeType": "Crafting",
+    "recipeRetstackSize": 1,
+    "group": "",
+    "unlockingItems": [],
+    "cookingBookCategory": "MISC",
+    "xpReward": 0.0,
+    "cookingTime": 200,
+    "craftingBookCategory": "MISC",
+    "recipeShapeless": false,
+    "recipeSlots": [
+      "Items.ROTTEN_FLESH",
+      "Blocks.SKULL#1",
+      "Items.ROTTEN_FLESH",
+      "Items.ROTTEN_FLESH",
+      "Items.ENDER_EYE",
+      "Items.ROTTEN_FLESH",
+      "Blocks.MAGMA",
+      "Items.BONE",
+      "Blocks.MAGMA"
+    ],
+    "recipeReturnStack": "CUSTOM:CoracaoObscuro",
+    "name": "coracao_obscuro_rcp",
+    "namespace": "mod"
+  }
+}

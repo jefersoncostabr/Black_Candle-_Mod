@@ -75,6 +75,7 @@ public final class KiFire {
 	private static final int LEVITATION_BOOST_TICKS = 4;
 	private static final double BLACKFIRE_EXHAUSTED_FALL_SPEED = -0.05;
 	private static final int BLACKFIRE_EXHAUSTED_FALL_TICKS = 40;
+	private static final int ROTTEN_FLESH_REGEN_TICKS = 600;
 	private static final AttachmentType<Boolean> FIRE = AttachmentType.builder(() -> false)
 			.sync(ByteBufCodecs.BOOL).build();
 	private static final AttachmentType<Boolean> LEVITATING = AttachmentType.builder(() -> false)
@@ -86,6 +87,7 @@ public final class KiFire {
 	private static final Map<ServerPlayer, CrouchToggleGesture> CROUCH_TOGGLE_GESTURES = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, Double> LAST_GROUND_SPRINT_SPEED = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, Integer> FIRE_SOUND_COOLDOWN = new IdentityHashMap<>();
+	private static final Map<ServerPlayer, Integer> ROTTEN_FLESH_REGEN = new IdentityHashMap<>();
 
 	private KiFire() {
 	}
@@ -114,9 +116,11 @@ public final class KiFire {
 
 	@SubscribeEvent
 	public static void unlockBlackfire(LivingEntityUseItemEvent.Finish event) {
-		if (event.getEntity() instanceof ServerPlayer player
-				&& event.getItem().is(Items.ROTTEN_FLESH) && BlackCandleConditions.isNight(player.level()))
-			BlackCandleAdvancements.awardBlackfireUnlocked(player);
+		if (event.getEntity() instanceof ServerPlayer player && event.getItem().is(Items.ROTTEN_FLESH)) {
+			ROTTEN_FLESH_REGEN.put(player, ROTTEN_FLESH_REGEN_TICKS);
+			if (BlackCandleConditions.isNight(player.level()))
+				BlackCandleAdvancements.awardBlackfireUnlocked(player);
+		}
 	}
 
 	@SubscribeEvent
@@ -185,10 +189,27 @@ public final class KiFire {
 
 		for (var level : event.getServer().getAllLevels()) {
 			for (ServerPlayer player : level.players()) {
+				tickRottenFleshRegeneration(player);
 				updateCrouchToggle(player);
 				DeepImpact.tick(player);
 			}
 		}
+	}
+
+	private static void tickRottenFleshRegeneration(ServerPlayer player) {
+		Integer ticks = ROTTEN_FLESH_REGEN.get(player);
+		if (ticks == null)
+			return;
+		if (ticks <= 1)
+			ROTTEN_FLESH_REGEN.remove(player);
+		else
+			ROTTEN_FLESH_REGEN.put(player, ticks - 1);
+	}
+
+	public static boolean shouldDoubleNaturalRegeneration(Player player) {
+		return player instanceof ServerPlayer serverPlayer
+				&& isVisible(player)
+				&& ROTTEN_FLESH_REGEN.getOrDefault(serverPlayer, 0) > 0;
 	}
 
 	private static void updateLevitation(ServerPlayer player, State state) {
@@ -621,6 +642,7 @@ public final class KiFire {
 	public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
 		if (event.getEntity() instanceof ServerPlayer player) {
 			ACTIVE.remove(player);
+			ROTTEN_FLESH_REGEN.remove(player);
 			SLOW_FALLING.remove(player);
 			player.removeData(LEVITATING);
 			player.removeData(SLOW_FALL);

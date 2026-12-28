@@ -9,7 +9,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.LevelAccessor;
@@ -25,7 +27,7 @@ public class BancadaCanddleTickProcedure {
 	private static final List<Recipe> RECIPES = loadRecipes();
 
 	public static boolean acceptsInput(ItemStack stack) {
-		return RECIPES.stream().anyMatch(recipe -> stack.is(recipe.input));
+		return RECIPES.stream().anyMatch(recipe -> recipe.matches(stack));
 	}
 
 	private static List<Recipe> loadRecipes() {
@@ -36,14 +38,21 @@ public class BancadaCanddleTickProcedure {
 			JsonArray entries = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonArray();
 			for (JsonElement entry : entries) {
 				JsonObject json = entry.getAsJsonObject();
-				Item input = BuiltInRegistries.ITEM.get(Identifier.parse(json.get("input").getAsString()))
-						.map(holder -> holder.value()).orElse(Items.AIR);
+				String inputId = json.get("input").getAsString();
+				Item input = Items.AIR;
+				TagKey<Item> inputTag = null;
+				if (inputId.startsWith("#")) {
+					inputTag = TagKey.create(Registries.ITEM, Identifier.parse(inputId.substring(1)));
+				} else {
+					input = BuiltInRegistries.ITEM.get(Identifier.parse(inputId))
+							.map(holder -> holder.value()).orElse(Items.AIR);
+				}
 				Item result = BuiltInRegistries.ITEM.get(Identifier.parse(json.get("result").getAsString()))
 						.map(holder -> holder.value()).orElse(Items.AIR);
 				int count = json.has("count") ? json.get("count").getAsInt() : 1;
 				int time = json.has("time") ? json.get("time").getAsInt() : 200;
-				if (input != Items.AIR && result != Items.AIR && count > 0 && time > 0)
-					recipes.add(new Recipe(input, result, count, time));
+				if ((input != Items.AIR || inputTag != null) && result != Items.AIR && count > 0 && time > 0)
+					recipes.add(new Recipe(input, inputTag, inputId, result, count, time));
 			}
 		} catch (Exception exception) {
 			return defaultRecipes();
@@ -53,8 +62,8 @@ public class BancadaCanddleTickProcedure {
 
 	private static List<Recipe> defaultRecipes() {
 		return List.of(
-				new Recipe(Items.SLIME_BALL, Items.ENDER_PEARL, 1, 200),
-				new Recipe(Items.SKELETON_SKULL, Items.WITHER_SKELETON_SKULL, 1, 200));
+			new Recipe(Items.SLIME_BALL, null, "minecraft:slime_ball", Items.ENDER_PEARL, 1, 200),
+				new Recipe(Items.SKELETON_SKULL, null, "minecraft:skeleton_skull", Items.WITHER_SKELETON_SKULL, 1, 200));
 	}
 
 	public static void execute(LevelAccessor world, double x, double y, double z) {
@@ -74,7 +83,7 @@ public class BancadaCanddleTickProcedure {
 		ItemStack fuel = container.getItem(0);
 		ItemStack input = container.getItem(2);
 		ItemStack output = container.getItem(1);
-		Recipe recipe = RECIPES.stream().filter(entry -> input.is(entry.input)).findFirst().orElse(null);
+		Recipe recipe = RECIPES.stream().filter(entry -> entry.matches(input)).findFirst().orElse(null);
 		ItemStack result = recipe == null ? ItemStack.EMPTY : new ItemStack(recipe.result, recipe.count);
 		canCook = !result.isEmpty() && (output.isEmpty()
 				|| ItemStack.isSameItemSameComponents(output, result)
@@ -84,7 +93,7 @@ public class BancadaCanddleTickProcedure {
 			cookTime = 0;
 			cookKey = 0;
 		} else {
-			double recipeKey = BuiltInRegistries.ITEM.getKey(recipe.input).toString().hashCode();
+			double recipeKey = recipe.inputId.hashCode();
 			if (cookKey != recipeKey) {
 				cookTime = 0;
 				cookKey = recipeKey;
@@ -126,6 +135,9 @@ public class BancadaCanddleTickProcedure {
 		return blockEntity.getPersistentData().getDoubleOr(tag, 0);
 	}
 
-	private record Recipe(Item input, Item result, int count, int time) {
+	private record Recipe(Item input, TagKey<Item> inputTag, String inputId, Item result, int count, int time) {
+		private boolean matches(ItemStack stack) {
+			return inputTag != null ? stack.is(inputTag) : stack.is(input);
+		}
 	}
 }

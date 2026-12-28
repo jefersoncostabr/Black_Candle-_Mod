@@ -33,8 +33,9 @@ O ID do mod mudou de `whither_skull` para `black_candle`. Referencias externas e
 ## Detalhes da build
 
 - O MCreator gera receitas normais `minecraft:crafting_shaped` ou `minecraft:crafting_shapeless`. `processResources` altera somente a copia empacotada das receitas listadas para o serializador condicional correspondente.
-- As receitas `black_candle:nether_star_rcp` e `black_candle:end_crystal_rcp` estao na lista atual. Para deixar uma delas normal, remova seu ID e gere outra build.
+- A lista atual inclui `black_candle:nether_star_rcp`, `black_candle:end_crystal_rcp`, `black_candle:hope_breaker_rcp` e `black_candle:coracao_obscuro_rcp`. Para deixar uma delas normal, remova seu ID e gere outra build.
 - IDs inexistentes, duplicados, invalidos ou de receitas que nao sejam crafting shaped ou shapeless fazem a build falhar. Somente arquivos de receita presentes nos recursos deste mod podem ser listados.
 - O processamento fica em `mcreator.gradle`, aplicado por `build.gradle`. Se o MCreator regenerar `build.gradle`, preserve `apply from: 'mcreator.gradle'`; sem essa inclusao, receitas vanilla na origem podem ser empacotadas sem restricao.
+- A lista so marca quais receitas devem ser condicionais; ela nao faz a conversao sozinha. A causa de uma falha anterior foi `mcreator.gradle` estar vazio, entao `processResources` deixava `coracao_obscuro_rcp.json` no JAR com `type: minecraft:crafting_shaped`. A versao corrigida converte o tipo empacotado para `black_candle:black_candle_crafting` (ou `black_candle:black_candle_crafting_shapeless`) e valida os IDs e tipos configurados. Se uma receita condicional funcionar sem os requisitos, confira o JSON dentro de `build/libs/*.jar`: uma receita shaped deve usar `black_candle:black_candle_crafting`, e uma shapeless deve usar `black_candle:black_candle_crafting_shapeless`.
 - Um datapack que substitua uma receita condicional por uma receita vanilla pode contornar a restricao.
 - Para alto-forno, use a lista e o fluxo descritos em `docs/receitas-blasting-condicionais.md`.
