@@ -2,7 +2,6 @@ package net.mcreator.whitherskull.client;
 
 import net.mcreator.whitherskull.BlackCandleMod;
 import net.mcreator.whitherskull.BlackfireTwo;
-import net.mcreator.whitherskull.DeepImpact;
 import net.mcreator.whitherskull.KiFire;
 import net.mcreator.whitherskull.KiFireConfig;
 import net.minecraft.client.Minecraft;
@@ -16,7 +15,6 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 @EventBusSubscriber(modid = BlackCandleMod.MODID, value = Dist.CLIENT)
 public final class BlackfireClientTick {
 	private static LocalPlayer lastPlayer;
-	private static boolean attackHeld;
 	private static boolean blackfireTwoAttackHeld;
 	private static boolean jumpHeld;
 	private static int levitationBoostTicks;
@@ -31,7 +29,6 @@ public final class BlackfireClientTick {
 		LocalPlayer player = minecraft.player;
 		if (player != lastPlayer) {
 			lastPlayer = player;
-			attackHeld = false;
 			blackfireTwoAttackHeld = false;
 			jumpHeld = false;
 			levitationBoostTicks = 0;
@@ -40,10 +37,6 @@ public final class BlackfireClientTick {
 		if (player != null) {
 			boolean held = !minecraft.isPaused() && minecraft.isWindowActive()
 					&& minecraft.gui.screen() == null && minecraft.options.keyAttack.isDown();
-			if (held != attackHeld) {
-				ClientPacketDistributor.sendToServer(new DeepImpact.AttackInput(held));
-				attackHeld = held;
-			}
 			boolean usingItem = !minecraft.isPaused() && minecraft.isWindowActive()
 					&& minecraft.gui.screen() == null && minecraft.options.keyUse.isDown();
 			boolean blackfireTwoHeld = held && usingItem && KiFire.isVisible(player)
@@ -73,7 +66,7 @@ public final class BlackfireClientTick {
 				&& KiFire.isVisible(player) && KiFireConfig.get().autoSprint())
 			player.setSprinting(true);
 		if (player != null && !minecraft.isPaused() && !player.onGround()
-				&& BlackfireTwo.isActive(player) && player.input.keyPresses.sprint())
+				&& BlackfireTwo.isFlightReady(player) && !player.isFallFlying())
 			player.startFallFlying();
 		if (player != null && !minecraft.isPaused() && !player.onGround()) {
 			var movement = player.getDeltaMovement();

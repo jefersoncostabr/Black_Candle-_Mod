@@ -101,12 +101,12 @@ public class HopeBreakerItem extends TridentItem {
 		if (level instanceof ServerLevel) {
 			stack.hurtWithoutBreaking(1, player);
 			player.getCooldowns().addCooldown(BLACKFIRE_DASH_COOLDOWN, BLACKFIRE_DASH_COOLDOWN_TICKS);
+			BlackfireTwo.markFlightReadyAfterRiptide(player);
 		}
 		KiFire.suspendLevitationControl(player, BLACKFIRE_DASH_COOLDOWN_TICKS);
 		double dashStrength = BlackfireTwo.isActive(player) ? 4.0 : BLACKFIRE_DASH_STRENGTH;
 		Vec3 movement = player.getLookAngle().scale(dashStrength);
 		player.push(movement.x, movement.y, movement.z);
-		player.startAutoSpinAttack(20, BASE_DAMAGE, stack);
 		if (player.onGround())
 			player.move(MoverType.SELF, new Vec3(0.0, 1.1999999, 0.0));
 		level.playSound(null, player, SoundEvents.TRIDENT_RIPTIDE_3.value(), SoundSource.PLAYERS, 1.0F, 1.0F);

@@ -28,8 +28,12 @@ public final class BlackfireTwo {
 	private static final int VISUAL_CYCLE_TICKS = VISUAL_DELAY_TICKS + VISUAL_ANIMATION_TICKS + VISUAL_PAUSE_TICKS;
 	private static final Identifier ATTACHMENT_ID = Identifier.fromNamespaceAndPath(
 			BlackCandleMod.MODID, "blackfire_two_started_at");
+	private static final Identifier FLIGHT_READY_ATTACHMENT_ID = Identifier.fromNamespaceAndPath(
+			BlackCandleMod.MODID, "blackfire_two_flight_ready");
 	private static final AttachmentType<Long> ACTIVE_SINCE = AttachmentType.builder(() -> 0L)
 			.sync(ByteBufCodecs.VAR_LONG).build();
+	private static final AttachmentType<Boolean> FLIGHT_READY = AttachmentType.builder(() -> false)
+			.sync(ByteBufCodecs.BOOL).build();
 	private static final Map<ServerPlayer, Gesture> GESTURES = new IdentityHashMap<>();
 
 	private BlackfireTwo() {
@@ -38,6 +42,7 @@ public final class BlackfireTwo {
 	@SubscribeEvent
 	public static void registerAttachment(RegisterEvent event) {
 		event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ATTACHMENT_ID, () -> ACTIVE_SINCE);
+		event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, FLIGHT_READY_ATTACHMENT_ID, () -> FLIGHT_READY);
 	}
 
 	@SubscribeEvent
@@ -55,6 +60,7 @@ public final class BlackfireTwo {
 	public static void tick(ServerPlayer player) {
 		if (!KiFire.isVisible(player)) {
 			player.removeData(ACTIVE_SINCE);
+			player.removeData(FLIGHT_READY);
 			return;
 		}
 		Gesture gesture = GESTURES.get(player);
@@ -79,6 +85,22 @@ public final class BlackfireTwo {
 	public static boolean isActive(Player player) {
 		Long startedAt = player.getExistingDataOrNull(ACTIVE_SINCE);
 		return KiFire.isVisible(player) && startedAt != null;
+	}
+
+	public static void markFlightReadyAfterRiptide(Player player) {
+		if (isActive(player))
+			player.setData(FLIGHT_READY, true);
+	}
+
+	public static boolean isFlightReady(Player player) {
+		return isActive(player) && Boolean.TRUE.equals(player.getExistingDataOrNull(FLIGHT_READY));
+	}
+
+	public static boolean consumeFlightReady(Player player) {
+		if (!isFlightReady(player))
+			return false;
+		player.removeData(FLIGHT_READY);
+		return true;
 	}
 
 	public static int visualFrame(Player player, float partialTick, float frameDurationMs) {

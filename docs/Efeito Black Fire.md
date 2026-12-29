@@ -40,7 +40,7 @@ O estado de levitação é sincronizado com o cliente; a velocidade vertical é 
 
 O controle utiliza a entrada final de movimento do jogador, a mesma usada pelo Minecraft e pelo painel de debug. Assim, teclado e mods de controle compartilham o estado de pular sem depender diretamente da tecla física.
 
-Com Blackfire 2, pressione **Corrida** enquanto estiver no ar para iniciar um voo planado com a física da Elytra e a pose padrão do corpo, sem a inclinação extra do Blackfire. O voo continua mesmo após soltar Corrida e termina ao tocar o chão ou quando Blackfire acaba.
+Depois de usar um impulso de Correnteza da Hope Breaker com Blackfire 2 ativo, o voo planado com a física da Elytra começa automaticamente assim que o impulso tira o jogador do chão; não é necessário equipar uma Elytra. A pose do corpo é a padrão, sem a inclinação extra do Blackfire. Cada impulso libera uma ativação do planeio; o voo termina ao tocar o chão ou quando Blackfire acaba. É necessário outro impulso para iniciar um novo planeio.
 
 Se o Blackfire terminar enquanto o jogador estiver no ar, qualquer subida para imediatamente. O personagem então cai lentamente por dois segundos; após esse período, volta à gravidade normal. Se tocar o chão antes, a queda lenta termina.
 
@@ -50,15 +50,13 @@ O servidor detecta a ação **Agachar** enviada pelo jogo. Para usar um controle
 
 ## Impacto Profundo
 
-Segure **Atacar** enquanto completa a ativação do Blackfire para produzir o Impacto Profundo imediatamente. Com o Blackfire já ativo, segure **Atacar** por 2 segundos. Cada pressionamento produz no máximo uma explosão; solte o botão antes de usá-lo novamente. Abrir uma tela, perder o foco ou pausar cancela o pressionamento.
+Com Blackfire ativo, agache e solte **três vezes**, com no máximo meio segundo entre cada pressionamento, para ativar o Impacto Profundo. Cada sequência de três ativa uma explosão; é preciso começar outra sequência para ativá-lo novamente. A mão principal deve estar vazia ou conter um item da tag `black_candle:deep_impact_weapons`; segurar outro item interrompe a sequência. A vela continua na mão secundária.
 
-Para usar o impacto, a mão principal deve estar vazia ou segurando uma espada, machado, lança, tridente ou maça, incluindo a Hope Breaker. A vela continua na mão secundária. Segurar outro item cancela a contagem; ao voltar para uma mão válida, é necessário completar novamente os 2 segundos. As armas aceitas estão na tag `black_candle:deep_impact_weapons`, que pode ser alterada por datapack.
-
-A explosão tem a potência, as partículas e o som de uma TNT. Criaturas recebem o dobro do empurrão de TNT, enquanto outros jogadores mantêm o empurrão normal. Quem a produziu não sofre dano nem empurrão da explosão, mas continua sujeito ao dano normal de queda. Outros mobs e jogadores atingidos recebem 0,5 ponto de dano de explosão antes de armadura e outras proteções. A explosão não cria fogo.
+A explosão normal tem potência 4.0, igual à de uma TNT. Com Blackfire 2, a mesma sequência ativa o **Impacto Profundo II**, com potência 6.0. O alcance efetivo varia conforme distância, blocos e exposição. Mobs recebem o dobro do empurrão normal da explosão; outros jogadores recebem empurrão normal. Quem a produziu não sofre dano nem empurrão da explosão, mas continua sujeito ao dano normal de queda. O impacto normal causa 0,5 ponto de dano a mobs e jogadores; o Impacto Profundo II causa 1 ponto de dano a mobs e 0,5 a jogadores. O dano é antes de armadura e outras proteções. A explosão não cria fogo.
 
 Ao produzir o Impacto Profundo, o fogo visual do jogador aumenta, inclusive para os lados, e retorna gradativamente à escala normal do Blackfire ao longo de dois segundos.
 
-Ela só destrói diretamente os blocos listados na tag JSON `src/main/resources/data/black_candle/tags/block/deep_impact_breakable.json`: vidro e painéis, inclusive coloridos, areia, brita e as plantas da tag `black_candle:blackfire_plants`. Os blocos continuam sujeitos à resistência, alcance e regras normais da explosão; blocos dependentes podem cair ou se quebrar pelas atualizações normais do jogo. A lista pode ser alterada por datapack.
+O Impacto Profundo normal quebra os blocos da tag JSON `src/main/resources/data/black_candle/tags/block/deep_impact_breakable.json`, mas não quebra terras. O Impacto Profundo II também quebra a família de terra (`minecraft:dirt`), grama, caminho de terra e terra arada, listados em `deep_impact_two_soils.json`. Ambos quebram todas as areias da tag `minecraft:sand`, cascalho padrão e suspeito, teias de aranha, blocos vanilla rachados de tijolos de pedra, ardósia profunda, tijolos do Nether e pedra-negra, vidro, vidro tingido e vitrais/painéis de todas as cores, além das plantas da tag `black_candle:blackfire_plants`. Teias quebradas pelo Impacto Profundo dropam o item teia, não linha. Os blocos continuam sujeitos à resistência, alcance e regras normais da explosão; blocos dependentes podem cair ou se quebrar pelas atualizações normais do jogo. As listas podem ser alteradas por datapack.
 
 ## Configuração
 
@@ -88,7 +86,7 @@ Com menos de 3 pontos de fome, o bônus especial de velocidade e todas as exaust
 
 ## Impulso da Hope Breaker
 
-Com Blackfire ativo e a Hope Breaker na mão, segure e solte o botão de uso. No chão, olhe pelo menos 3° acima do horizonte; no ar, qualquer ângulo funciona. Após a carga normal do tridente, o jogador recebe um impulso equivalente a Correnteza III, sem precisar de água ou do encantamento. Cada impulso consome um ponto de durabilidade e tem intervalo de um segundo.
+Com Blackfire ativo e a Hope Breaker na mão, segure e solte o botão de uso. No chão, olhe pelo menos 3° acima do horizonte; no ar, qualquer ângulo funciona. Após a carga normal do tridente, o jogador recebe um impulso equivalente a Correnteza III, sem precisar de água ou do encantamento. O impulso segue a direção da mira sem o giro/barrel roll da animação de Correnteza. Cada impulso consome um ponto de durabilidade e tem intervalo de um segundo. Com Blackfire 2 ativo, cada impulso também inicia automaticamente o voo planado quando o jogador estiver no ar.
 
 Durante o segundo após o impulso, os controles de levitação ficam suspensos para preservar a trajetória vertical da Hope Breaker, inclusive ao apontar para baixo.
 

@@ -41,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -66,6 +67,8 @@ public final class KiFire {
 			BlackCandleMod.MODID, "blackfire_two_attack_damage");
 	private static final Identifier BLACKFIRE_TWO_ARMOR_MODIFIER_ID = Identifier.fromNamespaceAndPath(
 			BlackCandleMod.MODID, "blackfire_two_armor");
+	private static final Identifier BLACKFIRE_TWO_GLIDING_FLIGHT_MODIFIER_ID = Identifier.fromNamespaceAndPath(
+			BlackCandleMod.MODID, "blackfire_two_gliding_flight");
 	private static final Identifier LEVITATION_FORWARD_SPEED_MODIFIER_ID = Identifier.fromNamespaceAndPath(
 			BlackCandleMod.MODID, "levitation_forward_speed");
 	private static final Identifier DEFENSE_MODIFIER_ID = Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "ki_fire_defense");
@@ -267,13 +270,14 @@ public final class KiFire {
 			}
 			return;
 		}
-		if (!BlackfireTwo.isActive(player) || player.onGround()
-				|| !player.getLastClientInput().sprint() || player.isFallFlying())
+		if (!BlackfireTwo.isActive(player) || player.onGround() || !BlackfireTwo.isFlightReady(player))
 			return;
 
 		setLevitating(player, state, false);
-		player.startFallFlying();
-		state.blackfireTwoGliding = true;
+		if (!player.isFallFlying())
+			player.startFallFlying();
+		if (player.isFallFlying() && BlackfireTwo.consumeFlightReady(player))
+			state.blackfireTwoGliding = true;
 	}
 
 	public static void onJumpPressed(ServerPlayer player) {
@@ -357,10 +361,11 @@ public final class KiFire {
 		if (settings.autoSprint())
 			player.setSprinting(true);
 		applyDefenses(player);
+		boolean blackfireTwoActive = BlackfireTwo.isActive(player);
 
 		AttributeInstance attackDamage = player.getAttribute(Attributes.ATTACK_DAMAGE);
 		if (attackDamage != null) {
-			if (BlackfireTwo.isActive(player)) {
+			if (blackfireTwoActive) {
 				if (!attackDamage.hasModifier(BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID))
 					attackDamage.addTransientModifier(new AttributeModifier(
 							BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
@@ -370,12 +375,22 @@ public final class KiFire {
 		}
 		AttributeInstance armor = player.getAttribute(Attributes.ARMOR);
 		if (armor != null) {
-			if (BlackfireTwo.isActive(player)) {
+			if (blackfireTwoActive) {
 				if (!armor.hasModifier(BLACKFIRE_TWO_ARMOR_MODIFIER_ID))
 					armor.addTransientModifier(new AttributeModifier(
 							BLACKFIRE_TWO_ARMOR_MODIFIER_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
 			} else {
 				armor.removeModifier(BLACKFIRE_TWO_ARMOR_MODIFIER_ID);
+			}
+		}
+		AttributeInstance glidingFlight = player.getAttribute(NeoForgeMod.GLIDING_FLIGHT);
+		if (glidingFlight != null) {
+			if (blackfireTwoActive) {
+				if (!glidingFlight.hasModifier(BLACKFIRE_TWO_GLIDING_FLIGHT_MODIFIER_ID))
+					glidingFlight.addTransientModifier(new AttributeModifier(
+							BLACKFIRE_TWO_GLIDING_FLIGHT_MODIFIER_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
+			} else {
+				glidingFlight.removeModifier(BLACKFIRE_TWO_GLIDING_FLIGHT_MODIFIER_ID);
 			}
 		}
 
@@ -396,7 +411,6 @@ public final class KiFire {
 		} else {
 			movementSpeed.removeModifier(LEVITATION_FORWARD_SPEED_MODIFIER_ID);
 		}
-		boolean blackfireTwoActive = BlackfireTwo.isActive(player);
 		if ((settings.sprintSpeedBonus() > 0.0 || blackfireTwoActive)
 				&& player.getFoodData().getFoodLevel() >= 3) {
 			double speedBonus = blackfireTwoActive
@@ -448,6 +462,9 @@ public final class KiFire {
 		AttributeInstance armor = player.getAttribute(Attributes.ARMOR);
 		if (armor != null)
 			armor.removeModifier(BLACKFIRE_TWO_ARMOR_MODIFIER_ID);
+		AttributeInstance glidingFlight = player.getAttribute(NeoForgeMod.GLIDING_FLIGHT);
+		if (glidingFlight != null)
+			glidingFlight.removeModifier(BLACKFIRE_TWO_GLIDING_FLIGHT_MODIFIER_ID);
 	}
 
 	private static void applyDefenses(ServerPlayer player) {

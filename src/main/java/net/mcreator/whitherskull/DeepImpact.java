@@ -1,14 +1,13 @@
 package net.mcreator.whitherskull;
 
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
@@ -26,50 +26,68 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 @EventBusSubscriber(modid = BlackCandleMod.MODID)
 public final class DeepImpact {
-	private static final int HOLD_TICKS = 40;
+	private static final int MAX_CROUCH_PRESS_INTERVAL_TICKS = 10;
 	private static final int FLAME_BURST_TICKS = 40;
-	private static final float EXPLOSION_RADIUS = 4.0F;
+	private static final float IMPACT_EXPLOSION_POWER = 4.0F;
+	private static final float IMPACT_TWO_EXPLOSION_POWER = 6.0F;
 	private static final AttachmentType<Long> FLAME_BURST_UNTIL = AttachmentType.builder(() -> 0L)
 			.sync(ByteBufCodecs.VAR_LONG).build();
 	private static final TagKey<Block> BREAKABLE_BLOCKS = BlockTags.create(
 			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "deep_impact_breakable"));
+	private static final TagKey<Block> IMPACT_TWO_SOILS = BlockTags.create(
+			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "deep_impact_two_soils"));
 	private static final TagKey<Item> WEAPONS = TagKey.create(Registries.ITEM,
 			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "deep_impact_weapons"));
-	private static final Map<ServerPlayer, AttackGesture> ATTACK_GESTURES = new IdentityHashMap<>();
-	private static final ExplosionDamageCalculator DAMAGE_CALCULATOR = new ExplosionDamageCalculator() {
-		@Override
-		public boolean shouldBlockExplode(Explosion explosion, BlockGetter level, BlockPos pos, BlockState state, float power) {
-			return state.is(BREAKABLE_BLOCKS);
-		}
-
-		@Override
-		public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
-			return entity instanceof LivingEntity;
-		}
-
-		@Override
-		public float getKnockbackMultiplier(Entity entity) {
-			return super.getKnockbackMultiplier(entity) * (entity instanceof Mob ? 2.0F : 1.0F);
-		}
-
-		@Override
-		public float getEntityDamageAmount(Explosion explosion, Entity entity, float exposure) {
-			return 0.5F;
-		}
-	};
+	private static final Map<ServerPlayer, CrouchGesture> CROUCH_GESTURES = new IdentityHashMap<>();
+	private static final ThreadLocal<Set<BlockPos>> IMPACT_COBWEBS = new ThreadLocal<>();
+	private static final ExplosionDamageCalculator IMPACT_DAMAGE_CALCULATOR = damageCalculator(false);
+	private static final ExplosionDamageCalculator IMPACT_TWO_DAMAGE_CALCULATOR = damageCalculator(true);
 
 	private DeepImpact() {
+	}
+
+	private static ExplosionDamageCalculator damageCalculator(boolean impactTwo) {
+		return new ExplosionDamageCalculator() {
+			@Override
+			public boolean shouldBlockExplode(Explosion explosion, BlockGetter level, BlockPos pos,
+					BlockState state, float power) {
+				boolean soil = state.is(IMPACT_TWO_SOILS) || state.is(Blocks.DIRT);
+				boolean breakable = impactTwo && soil
+						|| !soil && (state.is(BREAKABLE_BLOCKS)
+								|| state.is(Blocks.SAND) || state.is(Blocks.GRAVEL));
+				Set<BlockPos> cobwebs = IMPACT_COBWEBS.get();
+				if (breakable && state.is(Blocks.COBWEB) && cobwebs != null)
+					cobwebs.add(pos.immutable());
+				return breakable;
+			}
+
+			@Override
+			public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
+				return entity instanceof LivingEntity;
+			}
+
+			@Override
+			public float getKnockbackMultiplier(Entity entity) {
+				return super.getKnockbackMultiplier(entity) * (entity instanceof Mob ? 2.0F : 1.0F);
+			}
+
+			@Override
+			public float getEntityDamageAmount(Explosion explosion, Entity entity, float exposure) {
+				return impactTwo && entity instanceof Mob ? 1.0F : 0.5F;
+			}
+		};
 	}
 
 	@SubscribeEvent
@@ -86,43 +104,34 @@ public final class DeepImpact {
 		return remaining * remaining * (3.0F - 2.0F * remaining);
 	}
 
-	@SubscribeEvent
-	public static void registerPayload(RegisterPayloadHandlersEvent event) {
-		event.registrar("1").playToServer(AttackInput.TYPE, AttackInput.STREAM_CODEC, (payload, context) -> {
-			if (context.player() instanceof ServerPlayer player)
-				setAttackHeld(player, payload.held());
-		});
-	}
-
-	private static void setAttackHeld(ServerPlayer player, boolean held) {
-		if (!held) {
-			ATTACK_GESTURES.remove(player);
-		} else {
-			ATTACK_GESTURES.computeIfAbsent(player, ignored -> new AttackGesture());
-		}
-	}
-
 	public static void onBlackfireActivated(ServerPlayer player) {
-		AttackGesture gesture = ATTACK_GESTURES.get(player);
-		if (gesture != null && !gesture.triggered && hasValidMainHand(player)
-				&& !BlackfireTwo.reservesAttack(player))
-			trigger(player, gesture);
+		CrouchGesture gesture = CROUCH_GESTURES.computeIfAbsent(player, ignored -> new CrouchGesture());
+		gesture.resetSequence();
+		gesture.crouchHeld = player.getLastClientInput().shift();
 	}
 
 	public static void tick(ServerPlayer player) {
-		AttackGesture gesture = ATTACK_GESTURES.get(player);
-		if (gesture == null || gesture.triggered)
-			return;
-		if (BlackfireTwo.reservesAttack(player)) {
-			ATTACK_GESTURES.remove(player);
-			return;
-		}
+		CrouchGesture gesture = CROUCH_GESTURES.computeIfAbsent(player, ignored -> new CrouchGesture());
+		boolean crouchHeld = player.getLastClientInput().shift();
+		boolean crouchPressed = crouchHeld && !gesture.crouchHeld;
+		gesture.crouchHeld = crouchHeld;
 		if (!player.isAlive() || player.isSpectator() || !KiFire.isVisible(player) || !hasValidMainHand(player)) {
-			gesture.holdTicks = 0;
+			gesture.resetSequence();
 			return;
 		}
-		if (++gesture.holdTicks >= HOLD_TICKS)
-			trigger(player, gesture);
+		if (!crouchPressed)
+			return;
+
+		long gameTime = player.level().getGameTime();
+		if (gesture.crouchPresses > 0
+				&& gameTime - gesture.lastCrouchPressTick > MAX_CROUCH_PRESS_INTERVAL_TICKS)
+			gesture.resetSequence();
+		gesture.crouchPresses++;
+		gesture.lastCrouchPressTick = gameTime;
+		if (gesture.crouchPresses >= 3) {
+			trigger(player);
+			gesture.resetSequence();
+		}
 	}
 
 	private static boolean hasValidMainHand(ServerPlayer player) {
@@ -130,34 +139,49 @@ public final class DeepImpact {
 		return item.isEmpty() || item.is(WEAPONS);
 	}
 
-	private static void trigger(ServerPlayer player, AttackGesture gesture) {
-		gesture.triggered = true;
+	private static void trigger(ServerPlayer player) {
 		ServerLevel level = (ServerLevel) player.level();
+		boolean impactTwo = BlackfireTwo.isActive(player);
+		Set<BlockPos> cobwebs = new HashSet<>();
 		player.setData(FLAME_BURST_UNTIL, level.getGameTime() + FLAME_BURST_TICKS);
-		level.explode(player, null, DAMAGE_CALCULATOR, player.getX(), player.getY(), player.getZ(),
-				EXPLOSION_RADIUS, false, Level.ExplosionInteraction.TNT);
+		IMPACT_COBWEBS.set(cobwebs);
+		try {
+			level.explode(player, null, impactTwo ? IMPACT_TWO_DAMAGE_CALCULATOR : IMPACT_DAMAGE_CALCULATOR,
+					player.getX(), player.getY(), player.getZ(),
+					impactTwo ? IMPACT_TWO_EXPLOSION_POWER : IMPACT_EXPLOSION_POWER,
+					false, Level.ExplosionInteraction.TNT);
+		} finally {
+			IMPACT_COBWEBS.remove();
+		}
+	}
+
+	@SubscribeEvent
+	public static void dropCobwebAsBlock(BlockDropsEvent event) {
+		Set<BlockPos> cobwebs = IMPACT_COBWEBS.get();
+		if (cobwebs == null || !event.getState().is(Blocks.COBWEB) || !cobwebs.remove(event.getPos()))
+			return;
+
+		event.getDrops().clear();
+		BlockPos pos = event.getPos();
+		event.getDrops().add(new ItemEntity(event.getLevel(),
+				pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+				new ItemStack(Blocks.COBWEB.asItem())));
 	}
 
 	@SubscribeEvent
 	public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
 		if (event.getEntity() instanceof ServerPlayer player)
-			ATTACK_GESTURES.remove(player);
+			CROUCH_GESTURES.remove(player);
 	}
 
-	public record AttackInput(boolean held) implements CustomPacketPayload {
-		public static final Type<AttackInput> TYPE = new Type<>(Identifier.fromNamespaceAndPath(
-				BlackCandleMod.MODID, "deep_impact_attack_input"));
-		public static final StreamCodec<? super RegistryFriendlyByteBuf, AttackInput> STREAM_CODEC =
-				ByteBufCodecs.BOOL.map(AttackInput::new, AttackInput::held);
+	private static final class CrouchGesture {
+		private boolean crouchHeld;
+		private int crouchPresses;
+		private long lastCrouchPressTick = Long.MIN_VALUE;
 
-		@Override
-		public Type<? extends CustomPacketPayload> type() {
-			return TYPE;
+		private void resetSequence() {
+			crouchPresses = 0;
+			lastCrouchPressTick = Long.MIN_VALUE;
 		}
-	}
-
-	private static final class AttackGesture {
-		private int holdTicks;
-		private boolean triggered;
 	}
 }
