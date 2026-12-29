@@ -37,11 +37,14 @@ public final class BlackfireVisuals {
 		event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
 			@Override
 			public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
-				Float scale = avatar instanceof Player player && KiFire.isVisible(player)
-						? NORMAL_FLAME_SCALE + 1.5F * flameBurstProgress(player) : null;
+				Float scale = null;
+				if (avatar instanceof Player player && KiFire.isVisible(player)) {
+					scale = NORMAL_FLAME_SCALE + 1.5F * flameBurstProgress(player);
+				}
 				state.setRenderData(FLAME_SCALE, scale);
 				Float bodyTilt = null;
-				if (avatar instanceof Player player && KiFire.isVisible(player) && !player.onGround()) {
+				if (avatar instanceof Player player && KiFire.isVisible(player)
+						&& KiFire.isLevitating(player) && !player.onGround() && !player.isFallFlying()) {
 					Vec3 movement = player.getDeltaMovement();
 					var localPlayer = Minecraft.getInstance().player;
 					boolean horizontalInput = localPlayer == player && (localPlayer.input.keyPresses.forward()

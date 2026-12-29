@@ -39,6 +39,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 
 import net.mcreator.whitherskull.BlackCandleMod;
+import net.mcreator.whitherskull.BlackfireTwo;
 import net.mcreator.whitherskull.KiFire;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
@@ -83,8 +84,10 @@ public class HopeBreakerItem extends TridentItem {
 
 	@Override
 	public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remainingTime) {
-		if (!(entity instanceof Player player) || !KiFire.isVisible(player)
-				|| (player.onGround() && player.getXRot() > -BLACKFIRE_MIN_UPWARD_ANGLE))
+		if (!(entity instanceof Player player) || !KiFire.isVisible(player))
+			return super.releaseUsing(stack, level, entity, remainingTime);
+		boolean isInFlight = !player.onGround() || player.isFallFlying() || KiFire.isLevitating(player);
+		if (!isInFlight && player.getXRot() > -BLACKFIRE_MIN_UPWARD_ANGLE)
 			return super.releaseUsing(stack, level, entity, remainingTime);
 
 		ItemStack cooldownCheck = stack.copyWithCount(1);
@@ -99,7 +102,9 @@ public class HopeBreakerItem extends TridentItem {
 			stack.hurtWithoutBreaking(1, player);
 			player.getCooldowns().addCooldown(BLACKFIRE_DASH_COOLDOWN, BLACKFIRE_DASH_COOLDOWN_TICKS);
 		}
-		Vec3 movement = player.getLookAngle().scale(BLACKFIRE_DASH_STRENGTH);
+		KiFire.suspendLevitationControl(player, BLACKFIRE_DASH_COOLDOWN_TICKS);
+		double dashStrength = BlackfireTwo.isActive(player) ? 4.0 : BLACKFIRE_DASH_STRENGTH;
+		Vec3 movement = player.getLookAngle().scale(dashStrength);
 		player.push(movement.x, movement.y, movement.z);
 		player.startAutoSpinAttack(20, BASE_DAMAGE, stack);
 		if (player.onGround())

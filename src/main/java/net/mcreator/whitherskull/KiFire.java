@@ -21,7 +21,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Prediction;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -58,9 +57,17 @@ public final class KiFire {
 	private static final Identifier ATTACHMENT_ID = Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "ki_fire");
 	private static final Identifier LEVITATION_ATTACHMENT_ID = Identifier.fromNamespaceAndPath(
 			BlackCandleMod.MODID, "ki_fire_levitation");
+	private static final Identifier LEVITATION_CONTROL_SUPPRESSED_UNTIL_ID = Identifier.fromNamespaceAndPath(
+			BlackCandleMod.MODID, "ki_fire_levitation_suppressed_until");
 	private static final Identifier SLOW_FALL_ATTACHMENT_ID = Identifier.fromNamespaceAndPath(
 			BlackCandleMod.MODID, "ki_fire_slow_fall");
 	private static final Identifier SPRINT_SPEED_MODIFIER_ID = Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "ki_fire_sprint_speed");
+	private static final Identifier BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID = Identifier.fromNamespaceAndPath(
+			BlackCandleMod.MODID, "blackfire_two_attack_damage");
+	private static final Identifier BLACKFIRE_TWO_ARMOR_MODIFIER_ID = Identifier.fromNamespaceAndPath(
+			BlackCandleMod.MODID, "blackfire_two_armor");
+	private static final Identifier LEVITATION_FORWARD_SPEED_MODIFIER_ID = Identifier.fromNamespaceAndPath(
+			BlackCandleMod.MODID, "levitation_forward_speed");
 	private static final Identifier DEFENSE_MODIFIER_ID = Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "ki_fire_defense");
 	private static final TagKey<Block> BLACKFIRE_PLANTS = BlockTags.create(
 			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "blackfire_plants"));
@@ -75,11 +82,15 @@ public final class KiFire {
 	private static final int LEVITATION_BOOST_TICKS = 4;
 	private static final double BLACKFIRE_EXHAUSTED_FALL_SPEED = -0.05;
 	private static final int BLACKFIRE_EXHAUSTED_FALL_TICKS = 40;
+	// Regeneração obscura: comer carne podre concede 30 s, ou 60 s se o Blackfire estiver ativo.
 	private static final int ROTTEN_FLESH_REGEN_TICKS = 600;
+	private static final int BLACKFIRE_ROTTEN_FLESH_REGEN_TICKS = 1200;
 	private static final AttachmentType<Boolean> FIRE = AttachmentType.builder(() -> false)
 			.sync(ByteBufCodecs.BOOL).build();
 	private static final AttachmentType<Boolean> LEVITATING = AttachmentType.builder(() -> false)
 			.sync(ByteBufCodecs.BOOL).build();
+	private static final AttachmentType<Long> LEVITATION_CONTROL_SUPPRESSED_UNTIL = AttachmentType.builder(() -> 0L)
+			.sync(ByteBufCodecs.VAR_LONG).build();
 	private static final AttachmentType<Boolean> SLOW_FALL = AttachmentType.builder(() -> false)
 			.sync(ByteBufCodecs.BOOL).build();
 	private static final Map<ServerPlayer, State> ACTIVE = new IdentityHashMap<>();
@@ -96,6 +107,8 @@ public final class KiFire {
 	public static void registerAttachment(RegisterEvent event) {
 		event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ATTACHMENT_ID, () -> FIRE);
 		event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, LEVITATION_ATTACHMENT_ID, () -> LEVITATING);
+		event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES,
+				LEVITATION_CONTROL_SUPPRESSED_UNTIL_ID, () -> LEVITATION_CONTROL_SUPPRESSED_UNTIL);
 		event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SLOW_FALL_ATTACHMENT_ID, () -> SLOW_FALL);
 	}
 
@@ -117,7 +130,10 @@ public final class KiFire {
 	@SubscribeEvent
 	public static void unlockBlackfire(LivingEntityUseItemEvent.Finish event) {
 		if (event.getEntity() instanceof ServerPlayer player && event.getItem().is(Items.ROTTEN_FLESH)) {
-			ROTTEN_FLESH_REGEN.put(player, ROTTEN_FLESH_REGEN_TICKS);
+			int regenerationTicks = isVisible(player)
+					? BLACKFIRE_ROTTEN_FLESH_REGEN_TICKS
+					: ROTTEN_FLESH_REGEN_TICKS;
+			ROTTEN_FLESH_REGEN.put(player, regenerationTicks);
 			if (BlackCandleConditions.isNight(player.level()))
 				BlackCandleAdvancements.awardBlackfireUnlocked(player);
 		}
@@ -182,6 +198,7 @@ public final class KiFire {
 				maintainSprintJumpSpeed(player, settings);
 				state.remainingTicks--;
 			}
+			updateBlackfireTwoFlight(player, state);
 			updateLevitation(player, state);
 			breakNearbyPlants(player, state);
 			playBlackfireSound(player);
@@ -192,6 +209,7 @@ public final class KiFire {
 				tickRottenFleshRegeneration(player);
 				updateCrouchToggle(player);
 				DeepImpact.tick(player);
+				BlackfireTwo.tick(player);
 			}
 		}
 	}
@@ -221,7 +239,7 @@ public final class KiFire {
 		} else if (state.leftGroundTick == Long.MIN_VALUE) {
 			state.leftGroundTick = ((ServerLevel) player.level()).getGameTime();
 		}
-		if (!state.levitating)
+		if (!state.levitating || isLevitationControlSuppressed(player))
 			return;
 		if (state.levitationBoostTicks > 0) {
 			state.levitationBoostTicks--;
@@ -230,9 +248,32 @@ public final class KiFire {
 
 		Vec3 movement = player.getDeltaMovement();
 		double targetSpeed = player.getLastClientInput().shift()
-				? LEVITATION_DESCEND_SPEED
-				: state.jumpHeld ? LEVITATION_HELD_JUMP_SPEED : LEVITATION_SPEED;
+				? levitationDescendSpeed(player)
+				: state.jumpHeld ? levitationHeldJumpSpeed(player) : levitationSpeed(player);
 		player.setDeltaMovement(movement.x, targetSpeed, movement.z);
+	}
+
+	private static void updateBlackfireTwoFlight(ServerPlayer player, State state) {
+		if (state.blackfireTwoGliding) {
+			if (!BlackfireTwo.isActive(player) || player.onGround()) {
+				player.stopFallFlying();
+				state.blackfireTwoGliding = false;
+				if (player.onGround()) {
+					setLevitating(player, state, false);
+					state.levitationBoostTicks = 0;
+					state.lastLevitationJumpTick = Long.MIN_VALUE;
+					state.leftGroundTick = Long.MIN_VALUE;
+				}
+			}
+			return;
+		}
+		if (!BlackfireTwo.isActive(player) || player.onGround()
+				|| !player.getLastClientInput().sprint() || player.isFallFlying())
+			return;
+
+		setLevitating(player, state, false);
+		player.startFallFlying();
+		state.blackfireTwoGliding = true;
 	}
 
 	public static void onJumpPressed(ServerPlayer player) {
@@ -265,7 +306,7 @@ public final class KiFire {
 		state.lastLevitationJumpTick = gameTime;
 		state.levitationBoostTicks = LEVITATION_BOOST_TICKS;
 		Vec3 movement = player.getDeltaMovement();
-		player.setDeltaMovement(movement.x, LEVITATION_BOOST_SPEED, movement.z);
+		player.setDeltaMovement(movement.x, levitationBoostSpeed(player), movement.z);
 		KiFireDebug.log(player, "Impulso de levitação aplicado");
 	}
 
@@ -315,21 +356,66 @@ public final class KiFire {
 	private static void applySprintBuff(ServerPlayer player, KiFireConfig.Settings settings) {
 		if (settings.autoSprint())
 			player.setSprinting(true);
+		applyDefenses(player);
+
+		AttributeInstance attackDamage = player.getAttribute(Attributes.ATTACK_DAMAGE);
+		if (attackDamage != null) {
+			if (BlackfireTwo.isActive(player)) {
+				if (!attackDamage.hasModifier(BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID))
+					attackDamage.addTransientModifier(new AttributeModifier(
+							BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
+			} else {
+				attackDamage.removeModifier(BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID);
+			}
+		}
+		AttributeInstance armor = player.getAttribute(Attributes.ARMOR);
+		if (armor != null) {
+			if (BlackfireTwo.isActive(player)) {
+				if (!armor.hasModifier(BLACKFIRE_TWO_ARMOR_MODIFIER_ID))
+					armor.addTransientModifier(new AttributeModifier(
+							BLACKFIRE_TWO_ARMOR_MODIFIER_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
+			} else {
+				armor.removeModifier(BLACKFIRE_TWO_ARMOR_MODIFIER_ID);
+			}
+		}
 
 		AttributeInstance movementSpeed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (movementSpeed == null)
 			return;
-		if (settings.sprintSpeedBonus() > 0.0 && player.getFoodData().getFoodLevel() >= 3) {
-			if (!movementSpeed.hasModifier(SPRINT_SPEED_MODIFIER_ID))
+		boolean levitatingForward = isLevitating(player)
+				&& player.getLastClientInput().forward()
+				&& player.getFoodData().getFoodLevel() >= 3;
+		if (levitatingForward) {
+			double forwardBonus = BlackfireTwo.isActive(player) ? 0.4 : 0.2;
+			AttributeModifier currentForwardModifier = movementSpeed.getModifier(LEVITATION_FORWARD_SPEED_MODIFIER_ID);
+			if (currentForwardModifier == null || Double.compare(currentForwardModifier.amount(), forwardBonus) != 0) {
+				movementSpeed.removeModifier(LEVITATION_FORWARD_SPEED_MODIFIER_ID);
+				movementSpeed.addTransientModifier(new AttributeModifier(LEVITATION_FORWARD_SPEED_MODIFIER_ID,
+						forwardBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			}
+		} else {
+			movementSpeed.removeModifier(LEVITATION_FORWARD_SPEED_MODIFIER_ID);
+		}
+		boolean blackfireTwoActive = BlackfireTwo.isActive(player);
+		if ((settings.sprintSpeedBonus() > 0.0 || blackfireTwoActive)
+				&& player.getFoodData().getFoodLevel() >= 3) {
+			double speedBonus = blackfireTwoActive
+					? 2.0 * settings.sprintSpeedBonus()
+					: settings.sprintSpeedBonus();
+			AttributeModifier currentModifier = movementSpeed.getModifier(SPRINT_SPEED_MODIFIER_ID);
+			if (currentModifier == null || Double.compare(currentModifier.amount(), speedBonus) != 0) {
+				movementSpeed.removeModifier(SPRINT_SPEED_MODIFIER_ID);
 				movementSpeed.addTransientModifier(new AttributeModifier(SPRINT_SPEED_MODIFIER_ID,
-						settings.sprintSpeedBonus(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+						speedBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			}
 		} else {
 			movementSpeed.removeModifier(SPRINT_SPEED_MODIFIER_ID);
 		}
 	}
 
 	private static void maintainSprintJumpSpeed(ServerPlayer player, KiFireConfig.Settings settings) {
-		boolean blackfireSprint = player.isSprinting() && settings.sprintSpeedBonus() > 0.0;
+		boolean blackfireSprint = player.isSprinting()
+				&& (settings.sprintSpeedBonus() > 0.0 || BlackfireTwo.isActive(player));
 		if (!blackfireSprint) {
 			LAST_GROUND_SPRINT_SPEED.remove(player);
 			return;
@@ -354,13 +440,25 @@ public final class KiFire {
 		AttributeInstance movementSpeed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (movementSpeed != null)
 			movementSpeed.removeModifier(SPRINT_SPEED_MODIFIER_ID);
+		if (movementSpeed != null)
+			movementSpeed.removeModifier(LEVITATION_FORWARD_SPEED_MODIFIER_ID);
+		AttributeInstance attackDamage = player.getAttribute(Attributes.ATTACK_DAMAGE);
+		if (attackDamage != null)
+			attackDamage.removeModifier(BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID);
+		AttributeInstance armor = player.getAttribute(Attributes.ARMOR);
+		if (armor != null)
+			armor.removeModifier(BLACKFIRE_TWO_ARMOR_MODIFIER_ID);
 	}
 
 	private static void applyDefenses(ServerPlayer player) {
 		AttributeInstance knockbackResistance = Objects.requireNonNull(player.getAttribute(Attributes.KNOCKBACK_RESISTANCE));
-		if (!knockbackResistance.hasModifier(DEFENSE_MODIFIER_ID))
-			knockbackResistance.addTransientModifier(new AttributeModifier(DEFENSE_MODIFIER_ID, 0.1,
+		double resistanceBonus = BlackfireTwo.isActive(player) ? 0.2 : 0.1;
+		AttributeModifier currentResistance = knockbackResistance.getModifier(DEFENSE_MODIFIER_ID);
+		if (currentResistance == null || Double.compare(currentResistance.amount(), resistanceBonus) != 0) {
+			knockbackResistance.removeModifier(DEFENSE_MODIFIER_ID);
+			knockbackResistance.addTransientModifier(new AttributeModifier(DEFENSE_MODIFIER_ID, resistanceBonus,
 					AttributeModifier.Operation.ADD_VALUE));
+		}
 		AttributeInstance burningTime = Objects.requireNonNull(player.getAttribute(Attributes.BURNING_TIME));
 		if (!burningTime.hasModifier(DEFENSE_MODIFIER_ID))
 			burningTime.addTransientModifier(new AttributeModifier(DEFENSE_MODIFIER_ID, -0.15,
@@ -486,6 +584,10 @@ public final class KiFire {
 
 	private static void stopBlackfire(ServerPlayer player) {
 		State state = ACTIVE.get(player);
+		if (state != null && state.blackfireTwoGliding) {
+			player.stopFallFlying();
+			state.blackfireTwoGliding = false;
+		}
 		setLevitating(player, state, false);
 		if (state != null && !player.onGround()) {
 			SLOW_FALLING.put(player, BLACKFIRE_EXHAUSTED_FALL_TICKS);
@@ -494,6 +596,7 @@ public final class KiFire {
 			player.setDeltaMovement(movement.x, BLACKFIRE_EXHAUSTED_FALL_SPEED, movement.z);
 		}
 		player.removeData(FIRE);
+		player.removeData(LEVITATION_CONTROL_SUPPRESSED_UNTIL);
 		removeSprintSpeedBonus(player);
 		removeDefenses(player);
 		LAST_GROUND_SPRINT_SPEED.remove(player);
@@ -574,12 +677,6 @@ public final class KiFire {
 			KiFireDebug.error(player, "Incoming damage ignored: Blackfire effect flag is not active");
 			return;
 		}
-		if (event.getSource().is(DamageTypes.ON_FIRE)) {
-			event.setCanceled(true);
-			KiFireDebug.log(player, "Canceled fire damage while Blackfire is active");
-			return;
-		}
-
 		KiFireConfig.Settings settings = KiFireConfig.get();
 		if (!settings.enderPearlEscapeEnabled()) {
 			KiFireDebug.error(player, "Pearl escape skipped: ender_pearl_escape_enabled is false");
@@ -659,24 +756,39 @@ public final class KiFire {
 		return Boolean.TRUE.equals(player.getExistingDataOrNull(LEVITATING));
 	}
 
+	public static void suspendLevitationControl(Player player, int ticks) {
+		if (ticks > 0)
+			player.setData(LEVITATION_CONTROL_SUPPRESSED_UNTIL,
+					player.level().getGameTime() + ticks);
+	}
+
+	public static boolean isLevitationControlSuppressed(Player player) {
+		Long until = player.getExistingDataOrNull(LEVITATION_CONTROL_SUPPRESSED_UNTIL);
+		return until != null && player.level().getGameTime() < until;
+	}
+
 	public static boolean isSlowFalling(Player player) {
 		return Boolean.TRUE.equals(player.getExistingDataOrNull(SLOW_FALL));
 	}
 
-	public static double levitationSpeed() {
-		return LEVITATION_SPEED;
+	private static double levitationMultiplier(Player player) {
+		return BlackfireTwo.isActive(player) ? 2.0 : 1.0;
 	}
 
-	public static double levitationBoostSpeed() {
-		return LEVITATION_BOOST_SPEED;
+	public static double levitationSpeed(Player player) {
+		return LEVITATION_SPEED * levitationMultiplier(player);
 	}
 
-	public static double levitationHeldJumpSpeed() {
-		return LEVITATION_HELD_JUMP_SPEED;
+	public static double levitationBoostSpeed(Player player) {
+		return LEVITATION_BOOST_SPEED * levitationMultiplier(player);
 	}
 
-	public static double levitationDescendSpeed() {
-		return LEVITATION_DESCEND_SPEED;
+	public static double levitationHeldJumpSpeed(Player player) {
+		return LEVITATION_HELD_JUMP_SPEED * levitationMultiplier(player);
+	}
+
+	public static double levitationDescendSpeed(Player player) {
+		return LEVITATION_DESCEND_SPEED * levitationMultiplier(player);
 	}
 
 	public static double exhaustedFallSpeed() {
@@ -709,6 +821,7 @@ public final class KiFire {
 		private int plantScanTicks;
 		private BlockPos lastPlantScanPosition;
 		private boolean levitating;
+		private boolean blackfireTwoGliding;
 		private boolean jumpHeld;
 		private int levitationBoostTicks;
 		private long leftGroundTick = Long.MIN_VALUE;

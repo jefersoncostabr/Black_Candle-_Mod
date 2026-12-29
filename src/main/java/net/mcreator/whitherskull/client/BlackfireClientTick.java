@@ -1,6 +1,7 @@
 package net.mcreator.whitherskull.client;
 
 import net.mcreator.whitherskull.BlackCandleMod;
+import net.mcreator.whitherskull.BlackfireTwo;
 import net.mcreator.whitherskull.DeepImpact;
 import net.mcreator.whitherskull.KiFire;
 import net.mcreator.whitherskull.KiFireConfig;
@@ -16,6 +17,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 public final class BlackfireClientTick {
 	private static LocalPlayer lastPlayer;
 	private static boolean attackHeld;
+	private static boolean blackfireTwoAttackHeld;
 	private static boolean jumpHeld;
 	private static int levitationBoostTicks;
 	private static int lastJumpTick = Integer.MIN_VALUE;
@@ -30,6 +32,7 @@ public final class BlackfireClientTick {
 		if (player != lastPlayer) {
 			lastPlayer = player;
 			attackHeld = false;
+			blackfireTwoAttackHeld = false;
 			jumpHeld = false;
 			levitationBoostTicks = 0;
 			lastJumpTick = Integer.MIN_VALUE;
@@ -40,6 +43,14 @@ public final class BlackfireClientTick {
 			if (held != attackHeld) {
 				ClientPacketDistributor.sendToServer(new DeepImpact.AttackInput(held));
 				attackHeld = held;
+			}
+			boolean usingItem = !minecraft.isPaused() && minecraft.isWindowActive()
+					&& minecraft.gui.screen() == null && minecraft.options.keyUse.isDown();
+			boolean blackfireTwoHeld = held && usingItem && KiFire.isVisible(player)
+					&& !player.getMainHandItem().isEmpty();
+			if (blackfireTwoHeld != blackfireTwoAttackHeld) {
+				ClientPacketDistributor.sendToServer(new BlackfireTwo.AttackInput(blackfireTwoHeld));
+				blackfireTwoAttackHeld = blackfireTwoHeld;
 			}
 			boolean jump = !minecraft.isPaused() && minecraft.isWindowActive()
 					&& minecraft.gui.screen() == null && player.input.keyPresses.jump();
@@ -52,7 +63,7 @@ public final class BlackfireClientTick {
 						&& (lastJumpTick == Integer.MIN_VALUE || player.tickCount - lastJumpTick > 8)) {
 					levitationBoostTicks = 4;
 					var movement = player.getDeltaMovement();
-					player.setDeltaMovement(movement.x, KiFire.levitationBoostSpeed(), movement.z);
+					player.setDeltaMovement(movement.x, KiFire.levitationBoostSpeed(player), movement.z);
 				}
 				lastJumpTick = player.tickCount;
 			}
@@ -61,17 +72,21 @@ public final class BlackfireClientTick {
 		if (player != null && !minecraft.isPaused()
 				&& KiFire.isVisible(player) && KiFireConfig.get().autoSprint())
 			player.setSprinting(true);
+		if (player != null && !minecraft.isPaused() && !player.onGround()
+				&& BlackfireTwo.isActive(player) && player.input.keyPresses.sprint())
+			player.startFallFlying();
 		if (player != null && !minecraft.isPaused() && !player.onGround()) {
 			var movement = player.getDeltaMovement();
-			if (KiFire.isLevitating(player)) {
+			if (KiFire.isLevitating(player) && !player.isFallFlying()
+					&& !KiFire.isLevitationControlSuppressed(player)) {
 				if (levitationBoostTicks > 0)
 					levitationBoostTicks--;
 				else {
-					double targetSpeed = player.input.keyPresses.shift()
-							? KiFire.levitationDescendSpeed()
+						double targetSpeed = player.input.keyPresses.shift()
+							? KiFire.levitationDescendSpeed(player)
 							: player.input.keyPresses.jump()
-									? KiFire.levitationHeldJumpSpeed()
-									: KiFire.levitationSpeed();
+									? KiFire.levitationHeldJumpSpeed(player)
+									: KiFire.levitationSpeed(player);
 					player.setDeltaMovement(movement.x, targetSpeed, movement.z);
 				}
 			} else if (KiFire.isSlowFalling(player)

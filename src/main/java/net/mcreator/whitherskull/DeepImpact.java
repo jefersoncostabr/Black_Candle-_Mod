@@ -104,7 +104,8 @@ public final class DeepImpact {
 
 	public static void onBlackfireActivated(ServerPlayer player) {
 		AttackGesture gesture = ATTACK_GESTURES.get(player);
-		if (gesture != null && !gesture.triggered && hasValidMainHand(player))
+		if (gesture != null && !gesture.triggered && hasValidMainHand(player)
+				&& !BlackfireTwo.reservesAttack(player))
 			trigger(player, gesture);
 	}
 
@@ -112,6 +113,10 @@ public final class DeepImpact {
 		AttackGesture gesture = ATTACK_GESTURES.get(player);
 		if (gesture == null || gesture.triggered)
 			return;
+		if (BlackfireTwo.reservesAttack(player)) {
+			ATTACK_GESTURES.remove(player);
+			return;
+		}
 		if (!player.isAlive() || player.isSpectator() || !KiFire.isVisible(player) || !hasValidMainHand(player)) {
 			gesture.holdTicks = 0;
 			return;

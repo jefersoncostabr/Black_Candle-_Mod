@@ -24,7 +24,7 @@ Na primeira ativação, uma vela preta é convertida em uma **Vela Preta Amaldi�
 
 Mantenha a vela na mão esquerda durante a espera e enquanto Blackfire estiver ativo. Soltar Agachar antes do tempo ou retirar a vela cancela a espera; retirar a vela durante o efeito também termina Blackfire imediatamente. A ativação exige que a mecânica esteja desbloqueada e que o jogador tenha pelo menos um ponto de fome.
 
-O efeito exibe a animação de fogo do Minecraft e reproduz o crepitar periodicamente. O fogo visual não causa dano, e o dano do tipo `ON_FIRE` é cancelado enquanto Blackfire estiver ativo; outras fontes de dano não são bloqueadas automaticamente. Água ou chuva apagam o efeito. Abrir uma tela ou perder o foco não substitui as ações de jogo dessa sequência.
+O efeito exibe a animação de fogo do Minecraft e reproduz o crepitar periodicamente. Esse fogo é apenas visual e não causa dano. Blackfire não concede imunidade a fogo: dano de fogo, lava, fogueira e outras fontes segue as regras normais do jogo. Água ou chuva apagam o efeito. Abrir uma tela ou perder o foco não substitui as ações de jogo dessa sequência.
 
 O Blackfire usa os mesmos desenhos do fogo do Minecraft em sprites próprios, com 1 tick por frame e um em cada quatro quadros da sequência original (8 dos 32 quadros vanilla). Em primeira pessoa, o fogo aparece mais baixo e transparente; em terceira pessoa, aparece maior. O fogo normal do jogo permanece inalterado.
 
@@ -39,6 +39,8 @@ Durante a levitação, o jogador permanece inicialmente parado na altura atual e
 O estado de levitação é sincronizado com o cliente; a velocidade vertical é aplicada pelo lado que calcula o movimento do jogador, evitando que o salto vanilla sobrescreva a levitação.
 
 O controle utiliza a entrada final de movimento do jogador, a mesma usada pelo Minecraft e pelo painel de debug. Assim, teclado e mods de controle compartilham o estado de pular sem depender diretamente da tecla física.
+
+Com Blackfire 2, pressione **Corrida** enquanto estiver no ar para iniciar um voo planado com a física da Elytra e a pose padrão do corpo, sem a inclinação extra do Blackfire. O voo continua mesmo após soltar Corrida e termina ao tocar o chão ou quando Blackfire acaba.
 
 Se o Blackfire terminar enquanto o jogador estiver no ar, qualquer subida para imediatamente. O personagem então cai lentamente por dois segundos; após esse período, volta à gravidade normal. Se tocar o chão antes, a queda lenta termina.
 
@@ -72,8 +74,13 @@ Edite `src/main/resources/blackfire.json` e gere uma nova build do mod. Os valor
 - `sprint_speed_bonus`: bônus multiplicativo adicional da velocidade base de movimento durante o fogo, de `0.0` a `2.0`; `0.4` significa +40%. Enquanto Blackfire estiver ativo, cada custo normal de exaustão é multiplicado por `1 + bônus`: com `0.4`, o custo total fica em `1.4×` o normal. Isso acompanha proporcionalmente a exaustão normal de corrida, pulos e ataques; não adiciona uma quantidade fixa por ação.
 - `jump_height_bonus_blocks`: altura adicional do pulo em blocos enquanto Blackfire estiver ativo (de `0.0` a `10.0`; padrão: `1.0`).
 - `knockback_bonus_levels`: níveis de knockback somados aos ataques enquanto Blackfire estiver ativo, inclusive desarmado (de `0` a `10`; padrão: `1`). O valor soma ao knockback da arma.
+- Blackfire não aumenta o dano dos ataques normais; o bônus de combate é de knockback. O Impacto Profundo causa 0,5 ponto de dano aos alvos atingidos, antes de armadura e outras proteções.
 - Durante Blackfire, o jogador recebe o equivalente a **Queda Suave I**. Esse nível é somado à proteção contra queda que ele já tiver; sem proteção, o total é nível I.
 - O jogador também recebe o equivalente a **Proteção contra Fogo I**, somado à proteção existente, e +10 pontos percentuais de resistência a empurrão, até o limite do jogo. Esses bônus terminam quando Blackfire é desativado.
+
+Enquanto estiver levitando e avançando, o jogador recebe um bônus adicional de movimento de +20% no Blackfire e +40% no Blackfire 2. Esse bônus não se aplica ao andar para os lados ou para trás e exige pelo menos 3 pontos de fome.
+
+Com Blackfire 2 ativo, a resistência a empurrão total passa a +20 pontos percentuais e o jogador recebe +1 ponto de armadura. O bônus de corrida é +80% usando a configuração atual de `sprint_speed_bonus` (`0.4`), o salto ganha +2 blocos e os ataques recebem +1 ponto de dano. A velocidade de levitação também dobra: subir segurando Pular passa de `0.18` para `0.36` bloco por tick, o impulso de Pular passa de `0.32` para `0.64`, e descer passa de `0.12` para `0.24` bloco por tick. A velocidade ao pairar continua em `0`.
 
 Se o JSON estiver ausente, inválido ou fora dos limites, os valores padrão internos são usados e o problema é registrado no log. Esses valores podem ser diferentes dos configurados no JSON: por exemplo, a duração interna é de 60 segundos e o bônus de velocidade é `0.2`, enquanto o arquivo atual define 20 segundos e `0.4`.
 
@@ -82,6 +89,10 @@ Com menos de 3 pontos de fome, o bônus especial de velocidade e todas as exaust
 ## Impulso da Hope Breaker
 
 Com Blackfire ativo e a Hope Breaker na mão, segure e solte o botão de uso. No chão, olhe pelo menos 3° acima do horizonte; no ar, qualquer ângulo funciona. Após a carga normal do tridente, o jogador recebe um impulso equivalente a Correnteza III, sem precisar de água ou do encantamento. Cada impulso consome um ponto de durabilidade e tem intervalo de um segundo.
+
+Durante o segundo após o impulso, os controles de levitação ficam suspensos para preservar a trajetória vertical da Hope Breaker, inclusive ao apontar para baixo.
+
+Com Blackfire 2 ativo, a Hope Breaker dá um impulso equivalente a Correnteza IV, inclusive no ar apontando para baixo. O impulso ainda exige a Hope Breaker, consome um ponto de durabilidade e tem intervalo de um segundo. O Blackfire 2 não concede mais um impulso sem arma.
 
 Se o jogador estiver no chão e olhar abaixo desse ângulo, ou se Blackfire não estiver ativo, a Hope Breaker é lançada normalmente, respeitando Lealdade. A espera do impulso não impede esse lançamento. Correnteza continua indisponível como encantamento para a Hope Breaker.
 
