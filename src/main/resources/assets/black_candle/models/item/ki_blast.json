@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "black_candle:item/ki_blast_icon"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [0, 0, 90]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 0, 90]
+    },
+    "thirdperson_righthand": {
+      "rotation": [0, 0, 90]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [0, 0, 90]
+    }
+  }
+}

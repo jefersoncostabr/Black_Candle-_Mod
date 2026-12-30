@@ -8,11 +8,20 @@ O desbloqueio é salvo no progresso de conquistas do jogador e não exige uma ve
 
 ## Ativação atual por toggle
 
-Com uma vela preta vanilla na mão esquerda, mantenha **Agachar** por 3 segundos (60 ticks):
+Com uma vela preta vanilla na mão esquerda, para ativar Blackfire use uma das formas:
+
+- Mantenha **Agachar** por 3 segundos (60 ticks).
+- Agache e solte **três vezes rapidamente**, com no máximo meio segundo entre os pressionamentos.
+
+Manter Agachar por 3 segundos alterna o Blackfire:
 
 1. Se Blackfire estiver inativo, ele será ativado.
 2. Se Blackfire estiver ativo, ele será desativado imediatamente.
 3. Cada permanência agachado gera no máximo um toggle. Solte Agachar antes de tentar novamente.
+
+A sequência rápida de três agachamentos ativa Blackfire somente quando ele está inativo. Com Blackfire ativo, a sequência continua reservada ao Impacto Profundo (veja abaixo).
+
+Ao ativar o Blackfire 1, o personagem é colocado de pé. Essa mudança não se aplica ao Blackfire 2.
 
 Na primeira ativação, uma vela preta é convertida em uma **Vela Preta Amaldiçoada** na mão esquerda. Se a mão esquerda continha uma pilha, apenas uma vela é convertida e as demais voltam ao inventário ou são deixadas no chão quando ele estiver cheio. A nova vela:
 

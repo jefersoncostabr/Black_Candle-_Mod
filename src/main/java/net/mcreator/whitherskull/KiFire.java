@@ -25,6 +25,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -76,6 +77,7 @@ public final class KiFire {
 			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "blackfire_plants"));
 	private static final int PLANT_BREAK_RADIUS = 2;
 	private static final int PLANT_SCAN_INTERVAL_TICKS = 5;
+	private static final int MAX_CROUCH_PRESS_INTERVAL_TICKS = 10;
 	private static final double LEVITATION_SPEED = 0.0;
 	private static final double LEVITATION_BOOST_SPEED = 0.32;
 	private static final double LEVITATION_HELD_JUMP_SPEED = 0.18;
@@ -628,8 +630,32 @@ public final class KiFire {
 
 		CrouchToggleGesture gesture = CROUCH_TOGGLE_GESTURES.computeIfAbsent(
 				player, ignored -> new CrouchToggleGesture());
-		if (!player.getLastClientInput().shift()) {
-			gesture.reset();
+		boolean crouchHeld = player.getLastClientInput().shift();
+		boolean crouchPressed = crouchHeld && !gesture.crouchHeld;
+		gesture.crouchHeld = crouchHeld;
+		long gameTime = player.level().getGameTime();
+
+		if (!isVisible(player)) {
+			if (gesture.quickPresses > 0
+					&& gameTime - gesture.lastQuickPressTick > MAX_CROUCH_PRESS_INTERVAL_TICKS)
+				gesture.resetQuickPresses();
+			if (crouchPressed) {
+				gesture.quickPresses++;
+				gesture.lastQuickPressTick = gameTime;
+				if (gesture.quickPresses >= 3) {
+					gesture.resetQuickPresses();
+					gesture.toggled = true;
+					activateBlackfire(player, "three quick crouches");
+					return;
+				}
+			}
+		} else {
+			gesture.resetQuickPresses();
+		}
+
+		if (!crouchHeld) {
+			gesture.crouchTicks = 0;
+			gesture.toggled = false;
 			return;
 		}
 		if (gesture.toggled)
@@ -644,9 +670,11 @@ public final class KiFire {
 			stopBlackfire(player);
 			ACTIVE.remove(player);
 			KiFireDebug.log(player, "Blackfire deactivated by crouch toggle");
-			return;
-		}
+		} else
+			activateBlackfire(player, "crouch toggle");
+	}
 
+	private static void activateBlackfire(ServerPlayer player, String activationMethod) {
 		KiFireConfig.Settings settings = KiFireConfig.get();
 		if (!BlackCandleAdvancements.isBlackfireUnlocked(player)) {
 			KiFireDebug.log(player, "Blackfire activation refused: Blackfire is not unlocked");
@@ -657,11 +685,13 @@ public final class KiFire {
 			SLOW_FALLING.remove(player);
 			player.removeData(SLOW_FALL);
 			player.setData(FIRE, true);
+			player.setShiftKeyDown(false);
+			player.setPose(Pose.STANDING);
 			applyDefenses(player);
 			BlackCandleAdvancements.awardBlackfireActivated(player);
 			BlackfireBosses.recordActivation(player);
 			DeepImpact.onBlackfireActivated(player);
-			KiFireDebug.log(player, "Blackfire activated by crouch toggle for "
+			KiFireDebug.log(player, "Blackfire activated by " + activationMethod + " for "
 					+ settings.fireDurationSeconds() + "s");
 		} else {
 			KiFireDebug.log(player, "Blackfire activation refused: food level is 0");
@@ -865,10 +895,20 @@ public final class KiFire {
 	private static final class CrouchToggleGesture {
 		private int crouchTicks;
 		private boolean toggled;
+		private boolean crouchHeld;
+		private int quickPresses;
+		private long lastQuickPressTick = Long.MIN_VALUE;
+
+		private void resetQuickPresses() {
+			quickPresses = 0;
+			lastQuickPressTick = Long.MIN_VALUE;
+		}
 
 		private void reset() {
 			crouchTicks = 0;
 			toggled = false;
+			crouchHeld = false;
+			resetQuickPresses();
 		}
 	}
 
