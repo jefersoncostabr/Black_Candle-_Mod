@@ -87,6 +87,7 @@ public final class KiFire {
 	private static final int LEVITATION_BOOST_TICKS = 4;
 	private static final double BLACKFIRE_EXHAUSTED_FALL_SPEED = -0.05;
 	private static final int BLACKFIRE_EXHAUSTED_FALL_TICKS = 40;
+	private static final int BLACKFIRE_TWO_DEMOTION_BONUS_TICKS = 10 * 20;
 	// Regeneração obscura: comer carne podre concede 30 s, ou 60 s se o Blackfire estiver ativo.
 	private static final int ROTTEN_FLESH_REGEN_TICKS = 600;
 	private static final int BLACKFIRE_ROTTEN_FLESH_REGEN_TICKS = 1200;
@@ -190,6 +191,10 @@ public final class KiFire {
 				if (tryExtendBlackfire(player, settings)) {
 					state.remainingTicks = settings.rottenFleshExtensionSeconds() * 20;
 					BlackCandleAdvancements.awardBlackfireExtended(player);
+				} else if (BlackfireTwo.isActive(player)) {
+					BlackfireTwo.downgradeToBlackfireOne(player);
+					state.remainingTicks = BLACKFIRE_TWO_DEMOTION_BONUS_TICKS;
+					KiFireDebug.log(player, "Blackfire 2 expired; downgraded to Blackfire 1 for 10s");
 				} else {
 					stopBlackfire(player);
 					iterator.remove();
@@ -364,25 +369,24 @@ public final class KiFire {
 			player.setSprinting(true);
 		applyDefenses(player);
 		boolean blackfireTwoActive = BlackfireTwo.isActive(player);
+		double combatBonus = blackfireTwoActive ? 2.0 : 1.0;
 
 		AttributeInstance attackDamage = player.getAttribute(Attributes.ATTACK_DAMAGE);
 		if (attackDamage != null) {
-			if (blackfireTwoActive) {
-				if (!attackDamage.hasModifier(BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID))
-					attackDamage.addTransientModifier(new AttributeModifier(
-							BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
-			} else {
+			AttributeModifier currentBonus = attackDamage.getModifier(BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID);
+			if (currentBonus == null || Double.compare(currentBonus.amount(), combatBonus) != 0) {
 				attackDamage.removeModifier(BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID);
+				attackDamage.addTransientModifier(new AttributeModifier(BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID,
+						combatBonus, AttributeModifier.Operation.ADD_VALUE));
 			}
 		}
 		AttributeInstance armor = player.getAttribute(Attributes.ARMOR);
 		if (armor != null) {
-			if (blackfireTwoActive) {
-				if (!armor.hasModifier(BLACKFIRE_TWO_ARMOR_MODIFIER_ID))
-					armor.addTransientModifier(new AttributeModifier(
-							BLACKFIRE_TWO_ARMOR_MODIFIER_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
-			} else {
+			AttributeModifier currentBonus = armor.getModifier(BLACKFIRE_TWO_ARMOR_MODIFIER_ID);
+			if (currentBonus == null || Double.compare(currentBonus.amount(), combatBonus) != 0) {
 				armor.removeModifier(BLACKFIRE_TWO_ARMOR_MODIFIER_ID);
+				armor.addTransientModifier(new AttributeModifier(BLACKFIRE_TWO_ARMOR_MODIFIER_ID,
+						combatBonus, AttributeModifier.Operation.ADD_VALUE));
 			}
 		}
 		AttributeInstance glidingFlight = player.getAttribute(NeoForgeMod.GLIDING_FLIGHT);

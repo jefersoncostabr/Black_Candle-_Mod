@@ -1,6 +1,8 @@
 package net.mcreator.whitherskull.item;
 
+import net.mcreator.whitherskull.BlackfireTwo;
 import net.mcreator.whitherskull.KiBlast3DProjectile;
+import net.mcreator.whitherskull.KiFire;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,8 +22,10 @@ import net.minecraft.world.level.Level;
  */
 public class KiBlast3DItem extends Item {
 	private static final int USE_DURATION_TICKS = 72000;
-	private static final int SHOT_INTERVAL_TICKS = 4;
+	private static final int BASE_SHOT_INTERVAL_TICKS = 4;
+	private static final int TRANSFORMED_SHOT_INTERVAL_TICKS = 3;
 	private static final float PROJECTILE_SPEED = 0.8F;
+	private static final float MAX_PROJECTILE_SPEED = 1.2F;
 	private static final float PROJECTILE_INACCURACY = 0.0F;
 
 	public KiBlast3DItem(Item.Properties properties) {
@@ -32,7 +36,7 @@ public class KiBlast3DItem extends Item {
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		player.startUsingItem(hand);
 		if (level instanceof ServerLevel serverLevel)
-			fireProjectile(serverLevel, player, player.getItemInHand(hand));
+			fireProjectile(serverLevel, player, player.getItemInHand(hand), getVariant(player));
 		return InteractionResult.CONSUME;
 	}
 
@@ -51,20 +55,26 @@ public class KiBlast3DItem extends Item {
 		if (!(entity instanceof Player player) || !(level instanceof ServerLevel serverLevel))
 			return;
 
+		KiBlast3DProjectile.Variant variant = getVariant(player);
 		int elapsedTicks = getUseDuration(stack, entity) - remainingUseDuration;
-		if (elapsedTicks <= 0 || elapsedTicks % SHOT_INTERVAL_TICKS != 0)
+		if (elapsedTicks <= 0 || elapsedTicks % getShotInterval(variant) != 0)
 			return;
 
-		fireProjectile(serverLevel, player, stack);
+		fireProjectile(serverLevel, player, stack, variant);
 	}
 
-	private void fireProjectile(ServerLevel level, Player player, ItemStack stack) {
+	private void fireProjectile(ServerLevel level, Player player, ItemStack stack,
+			KiBlast3DProjectile.Variant variant) {
 		if (stack.isEmpty())
 			return;
 
-		KiBlast3DProjectile projectile = new KiBlast3DProjectile(level, player, stack.copyWithCount(1));
-		projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F,
-				PROJECTILE_SPEED, PROJECTILE_INACCURACY);
+		KiBlast3DProjectile projectile = new KiBlast3DProjectile(level, player, stack.copyWithCount(1),
+				variant);
+		var launchDirection = player.getViewVector(1.0F);
+		double playerSpeed = player.getKnownMovement().horizontalDistance();
+		float projectileSpeed = (float) Math.min(PROJECTILE_SPEED + playerSpeed, MAX_PROJECTILE_SPEED);
+		projectile.shoot(launchDirection.x, launchDirection.y, launchDirection.z,
+				projectileSpeed, PROJECTILE_INACCURACY);
 		if (!level.addFreshEntity(projectile))
 			return;
 
@@ -72,5 +82,19 @@ public class KiBlast3DItem extends Item {
 			stack.shrink(1);
 		player.awardStat(Stats.ITEM_USED.get(this));
 		level.playSound(null, player, SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F);
+	}
+
+	private int getShotInterval(KiBlast3DProjectile.Variant variant) {
+		return variant == KiBlast3DProjectile.Variant.UNTRANSFORMED
+				? BASE_SHOT_INTERVAL_TICKS
+				: TRANSFORMED_SHOT_INTERVAL_TICKS;
+	}
+
+	private KiBlast3DProjectile.Variant getVariant(Player player) {
+		if (BlackfireTwo.isActive(player))
+			return KiBlast3DProjectile.Variant.BLACKFIRE_TWO;
+		if (KiFire.isVisible(player))
+			return KiBlast3DProjectile.Variant.BLACKFIRE;
+		return KiBlast3DProjectile.Variant.UNTRANSFORMED;
 	}
 }

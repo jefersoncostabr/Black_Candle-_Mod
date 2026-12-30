@@ -87,6 +87,12 @@ public final class BlackfireTwo {
 		return KiFire.isVisible(player) && startedAt != null;
 	}
 
+	public static void downgradeToBlackfireOne(ServerPlayer player) {
+		player.removeData(ACTIVE_SINCE);
+		player.removeData(FLIGHT_READY);
+		GESTURES.remove(player);
+	}
+
 	public static void markFlightReadyAfterRiptide(Player player) {
 		if (isActive(player))
 			player.setData(FLIGHT_READY, true);

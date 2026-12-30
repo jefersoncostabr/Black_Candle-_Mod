@@ -63,10 +63,7 @@ public final class DeepImpact {
 			@Override
 			public boolean shouldBlockExplode(Explosion explosion, BlockGetter level, BlockPos pos,
 					BlockState state, float power) {
-				boolean soil = state.is(IMPACT_TWO_SOILS) || state.is(Blocks.DIRT);
-				boolean breakable = impactTwo && soil
-						|| !soil && (state.is(BREAKABLE_BLOCKS)
-								|| state.is(Blocks.SAND) || state.is(Blocks.GRAVEL));
+				boolean breakable = isBlockAllowedForImpact(state, impactTwo);
 				Set<BlockPos> cobwebs = IMPACT_COBWEBS.get();
 				if (breakable && state.is(Blocks.COBWEB) && cobwebs != null)
 					cobwebs.add(pos.immutable());
@@ -88,6 +85,12 @@ public final class DeepImpact {
 				return impactTwo && entity instanceof Mob ? 1.0F : 0.5F;
 			}
 		};
+	}
+
+	public static boolean isBlockAllowedForImpact(BlockState state, boolean impactTwo) {
+		boolean soil = state.is(IMPACT_TWO_SOILS) || state.is(Blocks.DIRT);
+		return impactTwo && soil
+				|| !soil && (state.is(BREAKABLE_BLOCKS) || state.is(Blocks.SAND) || state.is(Blocks.GRAVEL));
 	}
 
 	@SubscribeEvent
