@@ -6,22 +6,24 @@ Cada jogador precisa comer carne podre à noite para receber a conquista **A Tas
 
 O desbloqueio é salvo no progresso de conquistas do jogador e não exige uma vela no momento de comer. Jogadores de mundos existentes também precisam obter essa conquista; conquistas antigas de Blackfire não substituem o desbloqueio. Após desbloquear, é possível usar Blackfire a qualquer horário, seguindo as exigências normais abaixo.
 
-## Ativação atual por toggle
+## Ativação e troca de forma
 
-Com uma vela preta vanilla na mão esquerda, para ativar Blackfire use uma das formas:
+Com uma vela preta vanilla ou a Vela Preta Amaldiçoada na mão esquerda, pressione **Usar item** três vezes rapidamente, com no máximo meio segundo entre os cliques. A mão principal pode estar vazia ou segurando qualquer item.
 
-- Mantenha **Agachar** por 3 segundos (60 ticks).
-- Agache e solte **três vezes rapidamente**, com no máximo meio segundo entre os pressionamentos.
+- Se Blackfire estiver inativo, a sequência ativa Blackfire 1; se Blackfire 1 estiver ativo, a sequência ativa Blackfire 2.
 
-Manter Agachar por 3 segundos alterna o Blackfire:
+Para desativar Blackfire, mantenha **Agachar** por 3 segundos (60 ticks):
 
-1. Se Blackfire estiver inativo, ele será ativado.
-2. Se Blackfire estiver ativo, ele será desativado imediatamente.
-3. Cada permanência agachado gera no máximo um toggle. Solte Agachar antes de tentar novamente.
+1. Isso só desativa a forma quando Blackfire está ativo; agachar não ativa Blackfire.
+2. Cada permanência agachado gera no máximo uma desativação. Solte Agachar antes de tentar novamente.
 
-A sequência rápida de três agachamentos ativa Blackfire somente quando ele está inativo. Com Blackfire ativo, a sequência continua reservada ao Impacto Profundo (veja abaixo).
+A sequência de três agachamentos continua reservada ao Impacto Profundo quando Blackfire está ativo (veja abaixo).
 
 Ao ativar o Blackfire 1, o personagem é colocado de pé. Essa mudança não se aplica ao Blackfire 2.
+
+### Ativar Blackfire 2
+
+Com Blackfire 1 ativo, pressione **Usar item** três vezes rapidamente de novo para promover para Blackfire 2. A mão principal pode estar vazia; não é necessário segurar Atacar nem outro botão. O nível 2 permanece ativo até Blackfire terminar ou ser desativado. Se o tempo acabar sem carne podre para estendê-lo, o jogador volta ao Blackfire 1 por mais 10 segundos.
 
 Na primeira ativação, uma vela preta é convertida em uma **Vela Preta Amaldiçoada** na mão esquerda. Se a mão esquerda continha uma pilha, apenas uma vela é convertida e as demais voltam ao inventário ou são deixadas no chão quando ele estiver cheio. A nova vela:
 
@@ -31,7 +33,7 @@ Na primeira ativação, uma vela preta é convertida em uma **Vela Preta Amaldi�
 - não pode ser posicionada como bloco;
 - pode ser trocada rapidamente com um item da mão esquerda, como o escudo, usando a interação de equipar.
 
-Mantenha a vela na mão esquerda durante a espera e enquanto Blackfire estiver ativo. Soltar Agachar antes do tempo ou retirar a vela cancela a espera; retirar a vela durante o efeito também termina Blackfire imediatamente. A ativação exige que a mecânica esteja desbloqueada e que o jogador tenha pelo menos um ponto de fome.
+Mantenha a vela na mão esquerda durante a sequência e enquanto Blackfire estiver ativo. Retirar a vela durante o efeito termina Blackfire imediatamente. A ativação exige que a mecânica esteja desbloqueada e que o jogador tenha pelo menos um ponto de fome.
 
 O efeito exibe a animação de fogo do Minecraft e reproduz o crepitar periodicamente. Esse fogo é apenas visual e não causa dano. Blackfire não concede imunidade a fogo: dano de fogo, lava, fogueira e outras fontes segue as regras normais do jogo. Água ou chuva apagam o efeito. Abrir uma tela ou perder o foco não substitui as ações de jogo dessa sequência.
 
@@ -76,18 +78,18 @@ Edite `src/main/resources/blackfire.json` e gere uma nova build do mod. Os valor
 - `rotten_flesh_extension_seconds`: segundos adicionados ao Blackfire quando o tempo termina e uma carne podre é consumida do inventário (de `0` a `3600`; padrão: `5`). O valor `0` desativa essa extensão. A carne desaparece sem ser comida; uma unidade é usada por extensão.
 - `ender_pearl_escape_enabled`: ativa a tentativa de teleporte defensivo ao receber dano de uma entidade viva enquanto Blackfire estiver ativo (padrão: `true`). Uma pérola do End do inventário é consumida quando o teleporte é realizado.
 - `ender_pearl_escape_extra_distance_blocks`: espaço adicional entre o jogador e o atacante no teleporte para trás dele (de `0.0` a `10.0`; padrão: `0.5`). A distância base também considera a largura dos dois personagens.
-- `crouch_hold_ticks`: tempo que deve permanecer agachado para alternar Blackfire (de 1 a 1200 ticks; o valor atual é 60 ticks, ou 3 segundos).
+- `crouch_hold_ticks`: tempo que deve permanecer agachado para desativar Blackfire (de 1 a 1200 ticks; o valor atual é 60 ticks, ou 3 segundos).
 - `auto_sprint`: mantém a corrida ativada enquanto o fogo estiver ativo (padrão: `true`).
 - `sprint_speed_bonus`: bônus multiplicativo adicional da velocidade base de movimento durante o fogo, de `0.0` a `2.0`; `0.4` significa +40%. Enquanto Blackfire estiver ativo, cada custo normal de exaustão é multiplicado por `1 + bônus`: com `0.4`, o custo total fica em `1.4×` o normal. Isso acompanha proporcionalmente a exaustão normal de corrida, pulos e ataques; não adiciona uma quantidade fixa por ação.
 - `jump_height_bonus_blocks`: altura adicional do pulo em blocos enquanto Blackfire estiver ativo (de `0.0` a `10.0`; padrão: `1.0`).
 - `knockback_bonus_levels`: níveis de knockback somados aos ataques enquanto Blackfire estiver ativo, inclusive desarmado (de `0` a `10`; padrão: `1`). O valor soma ao knockback da arma.
-- Blackfire não aumenta o dano dos ataques normais; o bônus de combate é de knockback. O Impacto Profundo causa 0,5 ponto de dano aos alvos atingidos, antes de armadura e outras proteções.
+- Blackfire 1 concede +1 ponto de dano de ataque e +1 ponto de armadura. Blackfire 2 concede +2 pontos de cada atributo. O Impacto Profundo causa 0,5 ponto de dano aos alvos atingidos, antes de armadura e outras proteções.
 - Durante Blackfire, o jogador recebe o equivalente a **Queda Suave I**. Esse nível é somado à proteção contra queda que ele já tiver; sem proteção, o total é nível I.
 - O jogador também recebe o equivalente a **Proteção contra Fogo I**, somado à proteção existente, e +10 pontos percentuais de resistência a empurrão, até o limite do jogo. Esses bônus terminam quando Blackfire é desativado.
 
 Enquanto estiver levitando e avançando, o jogador recebe um bônus adicional de movimento de +20% no Blackfire e +40% no Blackfire 2. Esse bônus não se aplica ao andar para os lados ou para trás e exige pelo menos 3 pontos de fome.
 
-Com Blackfire 2 ativo, a resistência a empurrão total passa a +20 pontos percentuais e o jogador recebe +1 ponto de armadura. O bônus de corrida é +80% usando a configuração atual de `sprint_speed_bonus` (`0.4`), o salto ganha +2 blocos e os ataques recebem +1 ponto de dano. A velocidade de levitação também dobra: subir segurando Pular passa de `0.18` para `0.36` bloco por tick, o impulso de Pular passa de `0.32` para `0.64`, e descer passa de `0.12` para `0.24` bloco por tick. A velocidade ao pairar continua em `0`.
+Com Blackfire 2 ativo, a resistência a empurrão total passa a +20 pontos percentuais. O bônus de corrida é +80% usando a configuração atual de `sprint_speed_bonus` (`0.4`), o salto ganha +2 blocos e os ataques recebem +2 pontos de dano, além dos +2 pontos de armadura. A velocidade de levitação também dobra: subir segurando Pular passa de `0.18` para `0.36` bloco por tick, o impulso de Pular passa de `0.32` para `0.64`, e descer passa de `0.12` para `0.24` bloco por tick. A velocidade ao pairar continua em `0`.
 
 Se o JSON estiver ausente, inválido ou fora dos limites, os valores padrão internos são usados e o problema é registrado no log. Esses valores podem ser diferentes dos configurados no JSON: por exemplo, a duração interna é de 60 segundos e o bônus de velocidade é `0.2`, enquanto o arquivo atual define 20 segundos e `0.4`.
 

@@ -77,7 +77,7 @@ public final class KiFire {
 			Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "blackfire_plants"));
 	private static final int PLANT_BREAK_RADIUS = 2;
 	private static final int PLANT_SCAN_INTERVAL_TICKS = 5;
-	private static final int MAX_CROUCH_PRESS_INTERVAL_TICKS = 10;
+	private static final int MAX_USE_PRESS_INTERVAL_TICKS = 10;
 	private static final double LEVITATION_SPEED = 0.0;
 	private static final double LEVITATION_BOOST_SPEED = 0.32;
 	private static final double LEVITATION_HELD_JUMP_SPEED = 0.18;
@@ -102,11 +102,24 @@ public final class KiFire {
 	private static final Map<ServerPlayer, State> ACTIVE = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, Integer> SLOW_FALLING = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, CrouchToggleGesture> CROUCH_TOGGLE_GESTURES = new IdentityHashMap<>();
+	private static final Map<ServerPlayer, UseClickGesture> USE_CLICK_GESTURES = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, Double> LAST_GROUND_SPRINT_SPEED = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, Integer> FIRE_SOUND_COOLDOWN = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, Integer> ROTTEN_FLESH_REGEN = new IdentityHashMap<>();
 
 	private KiFire() {
+	}
+
+	public record UseClickInput(boolean pressed) implements CustomPacketPayload {
+		public static final Type<UseClickInput> TYPE = new Type<>(Identifier.fromNamespaceAndPath(
+				BlackCandleMod.MODID, "blackfire_use_click_input"));
+		public static final StreamCodec<? super RegistryFriendlyByteBuf, UseClickInput> STREAM_CODEC =
+				ByteBufCodecs.BOOL.map(UseClickInput::new, UseClickInput::pressed);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
 	}
 
 	@SubscribeEvent
@@ -120,7 +133,8 @@ public final class KiFire {
 
 	@SubscribeEvent
 	public static void registerPayload(RegisterPayloadHandlersEvent event) {
-		event.registrar("1").playToServer(LevitationInput.TYPE, LevitationInput.STREAM_CODEC, (payload, context) -> {
+		var registrar = event.registrar("1");
+		registrar.playToServer(LevitationInput.TYPE, LevitationInput.STREAM_CODEC, (payload, context) -> {
 			if (context.player() instanceof ServerPlayer player) {
 				State state = ACTIVE.get(player);
 				if (state != null) {
@@ -130,6 +144,10 @@ public final class KiFire {
 						onJumpPressed(player);
 				}
 			}
+		});
+		registrar.playToServer(UseClickInput.TYPE, UseClickInput.STREAM_CODEC, (payload, context) -> {
+			if (payload.pressed() && context.player() instanceof ServerPlayer player)
+				handleUseClickInput(player);
 		});
 	}
 
@@ -624,40 +642,26 @@ public final class KiFire {
 		removeDefenses(player);
 		LAST_GROUND_SPRINT_SPEED.remove(player);
 		FIRE_SOUND_COOLDOWN.remove(player);
+		USE_CLICK_GESTURES.remove(player);
 	}
 
 	private static void updateCrouchToggle(ServerPlayer player) {
 		if (!player.isAlive() || player.isSpectator() || !hasBlackCandleInOffhand(player)) {
 			CROUCH_TOGGLE_GESTURES.remove(player);
+			USE_CLICK_GESTURES.remove(player);
 			return;
 		}
 
 		CrouchToggleGesture gesture = CROUCH_TOGGLE_GESTURES.computeIfAbsent(
 				player, ignored -> new CrouchToggleGesture());
 		boolean crouchHeld = player.getLastClientInput().shift();
-		boolean crouchPressed = crouchHeld && !gesture.crouchHeld;
-		gesture.crouchHeld = crouchHeld;
-		long gameTime = player.level().getGameTime();
-
-		if (!isVisible(player)) {
-			if (gesture.quickPresses > 0
-					&& gameTime - gesture.lastQuickPressTick > MAX_CROUCH_PRESS_INTERVAL_TICKS)
-				gesture.resetQuickPresses();
-			if (crouchPressed) {
-				gesture.quickPresses++;
-				gesture.lastQuickPressTick = gameTime;
-				if (gesture.quickPresses >= 3) {
-					gesture.resetQuickPresses();
-					gesture.toggled = true;
-					activateBlackfire(player, "three quick crouches");
-					return;
-				}
-			}
-		} else {
-			gesture.resetQuickPresses();
-		}
 
 		if (!crouchHeld) {
+			gesture.crouchTicks = 0;
+			gesture.toggled = false;
+			return;
+		}
+		if (!isVisible(player)) {
 			gesture.crouchTicks = 0;
 			gesture.toggled = false;
 			return;
@@ -670,12 +674,34 @@ public final class KiFire {
 			return;
 
 		gesture.toggled = true;
-		if (isVisible(player)) {
-			stopBlackfire(player);
-			ACTIVE.remove(player);
-			KiFireDebug.log(player, "Blackfire deactivated by crouch toggle");
-		} else
-			activateBlackfire(player, "crouch toggle");
+		stopBlackfire(player);
+		ACTIVE.remove(player);
+		KiFireDebug.log(player, "Blackfire deactivated by crouch toggle");
+	}
+
+	private static void handleUseClickInput(ServerPlayer player) {
+		if (!player.isAlive() || player.isSpectator() || !hasBlackCandleInOffhand(player)
+				|| !BlackCandleAdvancements.isBlackfireUnlocked(player)) {
+			USE_CLICK_GESTURES.remove(player);
+			return;
+		}
+
+		long gameTime = player.level().getGameTime();
+		UseClickGesture gesture = USE_CLICK_GESTURES.computeIfAbsent(
+				player, ignored -> new UseClickGesture());
+		if (gesture.clicks > 0
+				&& gameTime - gesture.lastClickTick > MAX_USE_PRESS_INTERVAL_TICKS)
+			gesture.reset();
+		gesture.clicks++;
+		gesture.lastClickTick = gameTime;
+		if (gesture.clicks < 3)
+			return;
+
+		gesture.reset();
+		if (!isVisible(player))
+			activateBlackfire(player, "three quick use clicks");
+		else if (!BlackfireTwo.isActive(player))
+			BlackfireTwo.activate(player);
 	}
 
 	private static void activateBlackfire(ServerPlayer player, String activationMethod) {
@@ -792,6 +818,7 @@ public final class KiFire {
 			ACTIVE.remove(player);
 			ROTTEN_FLESH_REGEN.remove(player);
 			SLOW_FALLING.remove(player);
+			USE_CLICK_GESTURES.remove(player);
 			player.removeData(LEVITATING);
 			player.removeData(SLOW_FALL);
 			CROUCH_TOGGLE_GESTURES.remove(player);
@@ -899,21 +926,20 @@ public final class KiFire {
 	private static final class CrouchToggleGesture {
 		private int crouchTicks;
 		private boolean toggled;
-		private boolean crouchHeld;
-		private int quickPresses;
-		private long lastQuickPressTick = Long.MIN_VALUE;
-
-		private void resetQuickPresses() {
-			quickPresses = 0;
-			lastQuickPressTick = Long.MIN_VALUE;
-		}
 
 		private void reset() {
 			crouchTicks = 0;
 			toggled = false;
-			crouchHeld = false;
-			resetQuickPresses();
 		}
 	}
 
+	private static final class UseClickGesture {
+		private int clicks;
+		private long lastClickTick;
+
+		private void reset() {
+			clicks = 0;
+			lastClickTick = 0L;
+		}
+	}
 }

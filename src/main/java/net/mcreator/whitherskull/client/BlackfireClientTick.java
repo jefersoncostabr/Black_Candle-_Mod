@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 @EventBusSubscriber(modid = BlackCandleMod.MODID, value = Dist.CLIENT)
 public final class BlackfireClientTick {
 	private static LocalPlayer lastPlayer;
-	private static boolean blackfireTwoAttackHeld;
+	private static boolean useHeld;
 	private static boolean jumpHeld;
 	private static int levitationBoostTicks;
 	private static int lastJumpTick = Integer.MIN_VALUE;
@@ -29,22 +29,18 @@ public final class BlackfireClientTick {
 		LocalPlayer player = minecraft.player;
 		if (player != lastPlayer) {
 			lastPlayer = player;
-			blackfireTwoAttackHeld = false;
+			useHeld = false;
 			jumpHeld = false;
 			levitationBoostTicks = 0;
 			lastJumpTick = Integer.MIN_VALUE;
 		}
 		if (player != null) {
-			boolean held = !minecraft.isPaused() && minecraft.isWindowActive()
-					&& minecraft.gui.screen() == null && minecraft.options.keyAttack.isDown();
 			boolean usingItem = !minecraft.isPaused() && minecraft.isWindowActive()
 					&& minecraft.gui.screen() == null && minecraft.options.keyUse.isDown();
-			boolean blackfireTwoHeld = held && usingItem && KiFire.isVisible(player)
-					&& !player.getMainHandItem().isEmpty();
-			if (blackfireTwoHeld != blackfireTwoAttackHeld) {
-				ClientPacketDistributor.sendToServer(new BlackfireTwo.AttackInput(blackfireTwoHeld));
-				blackfireTwoAttackHeld = blackfireTwoHeld;
-			}
+			boolean usePressed = usingItem && !useHeld;
+			if (usePressed && KiFire.hasBlackCandleInOffhand(player))
+				ClientPacketDistributor.sendToServer(new KiFire.UseClickInput(true));
+			useHeld = usingItem;
 			boolean jump = !minecraft.isPaused() && minecraft.isWindowActive()
 					&& minecraft.gui.screen() == null && player.input.keyPresses.jump();
 			boolean jumpPressed = jump && !jumpHeld;
