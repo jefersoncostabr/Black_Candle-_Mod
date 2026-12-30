@@ -22,6 +22,7 @@ public class KiBlast3DProjectileRenderer extends EntityRenderer<KiBlast3DProject
 			BlackCandleMod.MODID, "textures/item/ki_blast_3d.png");
 	private static final float GLOW_SCALE = 1.35F;
 	private static final int GLOW_COLOR = 0x33FFB040;
+	private static final int PROJECTILE_COLOR = 0xCCFFFFFF;
 	private static final float SPIN_DEGREES_PER_TICK = 6.0F;
 
 	public static class State extends EntityRenderState {
@@ -42,7 +43,7 @@ public class KiBlast3DProjectileRenderer extends EntityRenderer<KiBlast3DProject
 		poseStack.pushPose();
 		poseStack.rotateDegrees(Axis.YP, state.ageInTicks * SPIN_DEGREES_PER_TICK);
 		submitSphere(poseStack, collector, GLOW_SCALE, GLOW_COLOR, state.lightCoords);
-		submitSphere(poseStack, collector, 1.0F, -1, state.lightCoords);
+		submitSphere(poseStack, collector, 1.0F, PROJECTILE_COLOR, state.lightCoords);
 		poseStack.popPose();
 		super.submit(state, poseStack, collector, camera);
 	}
