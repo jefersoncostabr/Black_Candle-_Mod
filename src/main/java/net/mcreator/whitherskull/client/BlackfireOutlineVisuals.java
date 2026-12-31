@@ -23,7 +23,7 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
 public final class BlackfireOutlineVisuals {
 	private static final int BLACKFIRE_ONE_INTERVAL_TICKS = 60;
 	private static final int BLACKFIRE_TWO_INTERVAL_TICKS = 24;
-	private static final int YELLOW_OUTLINE = 0xFFFFFF00;
+	private static final int BLACKFIRE_OUTLINE_MARKER = 0xFFFF00FF;
 
 	private BlackfireOutlineVisuals() {
 	}
@@ -58,7 +58,7 @@ public final class BlackfireOutlineVisuals {
 				? smoothStep(progress * 2.0)
 				: smoothStep((1.0 - progress) * 2.0);
 		int alpha = (int) Math.round(fade * 255.0);
-		return alpha == 0 ? 0 : ARGB.color(alpha, YELLOW_OUTLINE);
+		return alpha == 0 ? 0 : ARGB.color(alpha, BLACKFIRE_OUTLINE_MARKER);
 	}
 
 	private static double smoothStep(double value) {
