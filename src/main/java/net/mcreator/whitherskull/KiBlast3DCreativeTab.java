@@ -13,7 +13,9 @@ public final class KiBlast3DCreativeTab {
 
 	@SubscribeEvent
 	public static void addKiBlast3D(BuildCreativeModeTabContentsEvent event) {
-		if (event.getTabKey() == CreativeModeTabs.COMBAT)
+		if (event.getTabKey() == CreativeModeTabs.COMBAT) {
 			event.accept(BlackCandleModItems.KI_BLAST_3D.get());
+			event.accept(BlackCandleModItems.STRIKE.get());
+		}
 	}
 }

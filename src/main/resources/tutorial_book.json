@@ -8,6 +8,7 @@
     "Estrela do Nether\n\n4 blocos de diamante (D)\n4 varas de blaze (B)\n1 crânio de Wither (W)\n\nNa bancada:\nD B D\nB W B\nD B D",
     "Cristal do End\n\n5 painéis de vidro (V)\n1 bloco de diamante (D)\n1 olho do End (O)\n1 pó de blaze (P)\n1 fragmento de ametista (A)\n\nNa bancada:\nV V V\nD O P\nV A V",
     "Vela Preta Amaldiçoada\n\n1. À noite, coma carne podre para desbloquear o Blackfire.\n2. Coloque uma vela preta na mão esquerda (F).\n3. Com fome, mantenha Agachar por 3 segundos.\n\nUma vela será transformada. A nova vela não empilha nem pode ser colocada, mas ainda ativa e desativa o Blackfire.",
-    "Segure a vela preta na mão esquerda e agache por 3 segundos para ativar ou desativar o BlackFire.\nAo ativar, ela se tornará uma Vela Preta Amaldiçoada, que não pode ser posicionada nem empilhada. Você poderá continuar usando essa nova vela para se transformar."
+    "Segure a vela preta na mão esquerda e agache por 3 segundos para ativar ou desativar o BlackFire.\nAo ativar, ela se tornará uma Vela Preta Amaldiçoada, que não pode ser posicionada nem empilhada. Você poderá continuar usando essa nova vela para se transformar.",
+    "Bancada Canddle\n\nComo criar:\nReceita sem formato fixo\n- 1 bancada de crafting\n- 1 vela de qualquer tipo\n\nColoque os dois em qualquer posição na grade de crafting."
   ]
 }

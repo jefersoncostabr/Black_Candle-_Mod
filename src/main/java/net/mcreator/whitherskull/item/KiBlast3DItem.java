@@ -1,10 +1,10 @@
 package net.mcreator.whitherskull.item;
 
 import net.mcreator.whitherskull.BlackfireTwo;
+import net.mcreator.whitherskull.BlackCandleModSounds;
 import net.mcreator.whitherskull.KiBlast3DProjectile;
 import net.mcreator.whitherskull.KiFire;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -63,7 +63,7 @@ public class KiBlast3DItem extends Item {
 		fireProjectile(serverLevel, player, stack, variant);
 	}
 
-	private void fireProjectile(ServerLevel level, Player player, ItemStack stack,
+	protected void fireProjectile(ServerLevel level, Player player, ItemStack stack,
 			KiBlast3DProjectile.Variant variant) {
 		if (stack.isEmpty())
 			return;
@@ -81,16 +81,16 @@ public class KiBlast3DItem extends Item {
 		if (!player.getAbilities().instabuild)
 			stack.shrink(1);
 		player.awardStat(Stats.ITEM_USED.get(this));
-		level.playSound(null, player, SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F);
+		level.playSound(null, player, BlackCandleModSounds.KI_BLAST_2, SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
 
-	private int getShotInterval(KiBlast3DProjectile.Variant variant) {
+	protected int getShotInterval(KiBlast3DProjectile.Variant variant) {
 		return variant == KiBlast3DProjectile.Variant.UNTRANSFORMED
 				? BASE_SHOT_INTERVAL_TICKS
 				: TRANSFORMED_SHOT_INTERVAL_TICKS;
 	}
 
-	private KiBlast3DProjectile.Variant getVariant(Player player) {
+	protected KiBlast3DProjectile.Variant getVariant(Player player) {
 		if (BlackfireTwo.isActive(player))
 			return KiBlast3DProjectile.Variant.BLACKFIRE_TWO;
 		if (KiFire.isVisible(player))

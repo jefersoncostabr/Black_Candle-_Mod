@@ -13,5 +13,21 @@
     "input": "#black_candle:meats",
     "result": "minecraft:rotten_flesh",
     "time": 50
+  },
+  {
+    "input": "minecraft:coal",
+    "result": "black_candle:ki_blast_3d",
+    "time": 100
+  },
+  {
+    "input": "minecraft:charcoal",
+    "result": "black_candle:ki_blast_3d",
+    "time": 100
+  },
+  {
+    "input": "minecraft:gunpowder",
+    "result": "black_candle:ki_blast_3d",
+    "count": 2,
+    "time": 100
   }
 ]

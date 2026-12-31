@@ -3,6 +3,7 @@ package net.mcreator.whitherskull;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -57,6 +58,7 @@ public final class BlackfireTwo {
 			return;
 		player.setData(ACTIVE_SINCE, player.level().getGameTime());
 		player.removeData(FLIGHT_READY);
+		player.level().playSound(null, player, BlackCandleModSounds.POWERUP_2_SFX, SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
 
 	public static void markFlightReadyAfterRiptide(Player player) {

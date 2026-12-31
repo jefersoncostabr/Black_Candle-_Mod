@@ -41,7 +41,7 @@ O Blackfire usa os mesmos desenhos do fogo do Minecraft em sprites próprios, co
 
 ## Levitação
 
-Com o Blackfire ativo, salte normalmente e solte o botão de pular. Depois de já estar no ar, pressione **Pular** novamente para ativar a levitação. A pressão que produz o salto inicial nunca ativa a levitação; é necessário um pulo duplo distinto.
+Com o Blackfire ativo, salte normalmente e solte o botão de pular. Depois de já estar no ar, pressione **Pular** novamente para ativar a levitação. A pressão que produz o salto inicial nunca ativa a levitação; é necessário um pulo duplo distinto. Esse pulo no ar não inicia o voo planado: ele continua sendo exclusivo da Correnteza com a Hope Breaker no Blackfire 2.
 
 Durante a levitação, o jogador permanece inicialmente parado na altura atual e pode continuar se movendo na horizontal. Segure **Pular** para subir mais rápido; solte para permanecer na altura. Uma pressão de **Pular** também dá um impulso extra para aumentar a altura. Segure **Agachar** para descer lentamente sem desativar a levitação; solte para ficar parado novamente. Pressione **Pular** duas vezes rapidamente para desativar a levitação; tocar o chão também a desativa.
 
@@ -51,7 +51,7 @@ O estado de levitação é sincronizado com o cliente; a velocidade vertical é 
 
 O controle utiliza a entrada final de movimento do jogador, a mesma usada pelo Minecraft e pelo painel de debug. Assim, teclado e mods de controle compartilham o estado de pular sem depender diretamente da tecla física.
 
-Com Blackfire 2, usar Correnteza com a Hope Breaker ativa automaticamente o voo planado estilo Elytra quando o impulso tira o jogador do chão. Ao tocar o chão, esse voo é cancelado e não reativa ao pular ou cair de novo: para voar novamente, é necessário estar em Blackfire 2 e usar Correnteza outra vez. Isso não altera o voo de uma Elytra normal nem a mecânica de levitação.
+Com Blackfire 2, usar Correnteza com a Hope Breaker ativa automaticamente o voo planado estilo Elytra quando o impulso tira o jogador do chão. Pressionar **Pular** no ar interrompe esse planador e ativa a levitação. Ao pousar em um bloco ou tocar a água, o planador também é cancelado e não reativa ao pular ou cair de novo: para voar novamente, é necessário estar em Blackfire 2 e usar Correnteza outra vez. Isso não altera o voo de uma Elytra normal nem a mecânica de levitação.
 
 Se o Blackfire terminar enquanto o jogador estiver no ar, qualquer subida para imediatamente. O personagem então cai lentamente por dois segundos; após esse período, volta à gravidade normal. Se tocar o chão antes, a queda lenta termina.
 

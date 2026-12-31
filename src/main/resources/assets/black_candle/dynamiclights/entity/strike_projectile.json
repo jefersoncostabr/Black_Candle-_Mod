@@ -1,0 +1,6 @@
+{
+  "match": {
+    "type": "black_candle:strike"
+  },
+  "luminance": 15
+}

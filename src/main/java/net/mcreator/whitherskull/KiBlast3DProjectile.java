@@ -58,7 +58,12 @@ public class KiBlast3DProjectile extends ThrowableItemProjectile {
 	}
 
 	public KiBlast3DProjectile(Level level, LivingEntity owner, ItemStack itemStack, Variant variant) {
-		super(KiBlast3DEntityTypes.KI_BLAST_3D.get(), owner, level, itemStack);
+		this(KiBlast3DEntityTypes.KI_BLAST_3D.get(), level, owner, itemStack, variant);
+	}
+
+	protected KiBlast3DProjectile(EntityType<? extends KiBlast3DProjectile> entityType, Level level,
+			LivingEntity owner, ItemStack itemStack, Variant variant) {
+		super(entityType, owner, level, itemStack);
 		this.variant = variant;
 		setNoGravity(true);
 	}
@@ -66,6 +71,30 @@ public class KiBlast3DProjectile extends ThrowableItemProjectile {
 	@Override
 	protected Item getDefaultItem() {
 		return BlackCandleModItems.KI_BLAST_3D.get();
+	}
+
+	protected float directDamage() {
+		return variant.directDamage;
+	}
+
+	protected float areaDamage() {
+		return variant.areaDamage;
+	}
+
+	protected double areaRadius() {
+		return variant.areaRadius;
+	}
+
+	protected Variant variant() {
+		return variant;
+	}
+
+	protected double knockback() {
+		return variant.knockback;
+	}
+
+	protected boolean shouldDropBlock(BlockState state) {
+		return true;
 	}
 
 	@Override
@@ -79,7 +108,7 @@ public class KiBlast3DProjectile extends ThrowableItemProjectile {
 	protected void onHitEntity(EntityHitResult result) {
 		super.onHitEntity(result);
 		if (!level().isClientSide())
-			result.getEntity().hurt(level().damageSources().thrown(this, getOwner()), variant.directDamage);
+			result.getEntity().hurt(level().damageSources().thrown(this, getOwner()), directDamage());
 	}
 
 	@Override
@@ -98,8 +127,10 @@ public class KiBlast3DProjectile extends ThrowableItemProjectile {
 		}
 		super.onHit(result);
 		if (level() instanceof ServerLevel serverLevel) {
-			if (shouldBreakBlock && impactBlockPos != null)
-				serverLevel.destroyBlock(impactBlockPos, true, getOwner());
+			if (shouldBreakBlock && impactBlockPos != null) {
+				BlockState state = serverLevel.getBlockState(impactBlockPos);
+				serverLevel.destroyBlock(impactBlockPos, shouldDropBlock(state), getOwner());
+			}
 			LivingEntity directlyHit = result instanceof EntityHitResult entityHit
 					&& entityHit.getEntity() instanceof LivingEntity livingEntity ? livingEntity : null;
 			applyAreaEffects(serverLevel, impact, directlyHit);
@@ -120,7 +151,7 @@ public class KiBlast3DProjectile extends ThrowableItemProjectile {
 	}
 
 	private void applyAreaEffects(ServerLevel serverLevel, Vec3 impact, LivingEntity directlyHit) {
-		double radius = variant.areaRadius;
+		double radius = areaRadius();
 		AABB bounds = new AABB(
 				impact.x - radius, impact.y - radius, impact.z - radius,
 				impact.x + radius, impact.y + radius, impact.z + radius);
@@ -130,11 +161,11 @@ public class KiBlast3DProjectile extends ThrowableItemProjectile {
 					|| target.distanceToSqr(impact.x, impact.y, impact.z) > radius * radius)
 				continue;
 
-			float knockbackDamage = target == directlyHit ? variant.directDamage : variant.areaDamage;
-			target.knockback(variant.knockback, impact.x - target.getX(), impact.z - target.getZ(),
+			float knockbackDamage = target == directlyHit ? directDamage() : areaDamage();
+			target.knockback(knockback(), impact.x - target.getX(), impact.z - target.getZ(),
 					damageSource, knockbackDamage);
 			if (target != directlyHit)
-				target.hurt(damageSource, variant.areaDamage);
+				target.hurt(damageSource, areaDamage());
 		}
 	}
 

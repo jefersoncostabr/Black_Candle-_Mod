@@ -267,6 +267,10 @@ public final class KiFire {
 		} else if (state.leftGroundTick == Long.MIN_VALUE) {
 			state.leftGroundTick = ((ServerLevel) player.level()).getGameTime();
 		}
+		if (state.levitating && player.isFallFlying()) {
+			player.stopFallFlying();
+			state.blackfireTwoGliding = false;
+		}
 		if (!state.levitating || isLevitationControlSuppressed(player))
 			return;
 		if (state.levitationBoostTicks > 0) {
@@ -282,17 +286,21 @@ public final class KiFire {
 	}
 
 	private static void updateBlackfireTwoFlight(ServerPlayer player, State state) {
+		boolean onGround = player.onGround();
+		boolean inWater = player.isInWater();
 		if (state.blackfireTwoGliding) {
-			if (!BlackfireTwo.isActive(player) || player.onGround()) {
+			if (!BlackfireTwo.isActive(player) || onGround || inWater) {
 				player.stopFallFlying();
 				state.blackfireTwoGliding = false;
-				if (player.onGround()) {
+				if (onGround || inWater) {
 					BlackfireTwo.clearFlightReady(player);
 					state.blackfireTwoFlightAttempted = false;
-					setLevitating(player, state, false);
-					state.levitationBoostTicks = 0;
-					state.lastLevitationJumpTick = Long.MIN_VALUE;
-					state.leftGroundTick = Long.MIN_VALUE;
+					if (onGround) {
+						setLevitating(player, state, false);
+						state.levitationBoostTicks = 0;
+						state.lastLevitationJumpTick = Long.MIN_VALUE;
+						state.leftGroundTick = Long.MIN_VALUE;
+					}
 				}
 			}
 			return;
@@ -301,7 +309,17 @@ public final class KiFire {
 			state.blackfireTwoFlightAttempted = false;
 			return;
 		}
-		if (player.onGround()) {
+		if (state.levitating) {
+			BlackfireTwo.clearFlightReady(player);
+			state.blackfireTwoFlightAttempted = false;
+			return;
+		}
+		if (inWater) {
+			BlackfireTwo.clearFlightReady(player);
+			state.blackfireTwoFlightAttempted = false;
+			return;
+		}
+		if (onGround) {
 			if (state.blackfireTwoFlightAttempted) {
 				BlackfireTwo.clearFlightReady(player);
 				state.blackfireTwoFlightAttempted = false;
@@ -328,11 +346,17 @@ public final class KiFire {
 		if (state == null || player.isSpectator())
 			return;
 		long gameTime = ((ServerLevel) player.level()).getGameTime();
-		if (!state.levitating && (player.onGround()
+		if (!state.levitating && !player.isFallFlying() && !state.blackfireTwoGliding
+				&& (player.onGround()
 				|| state.leftGroundTick == Long.MIN_VALUE
 				|| gameTime - state.leftGroundTick < LEVITATION_ACTIVATION_GRACE_TICKS))
 			return;
 
+		player.removeData(LEVITATION_CONTROL_SUPPRESSED_UNTIL);
+		if (player.isFallFlying())
+			player.stopFallFlying();
+		state.blackfireTwoGliding = false;
+		BlackfireTwo.clearFlightReady(player);
 		if (!state.levitating) {
 			setLevitating(player, state, true);
 			state.lastLevitationJumpTick = Long.MIN_VALUE;
@@ -744,6 +768,7 @@ public final class KiFire {
 			player.setShiftKeyDown(false);
 			player.setPose(Pose.STANDING);
 			applyDefenses(player);
+			player.level().playSound(null, player, BlackCandleModSounds.POWERUP_SFX, SoundSource.PLAYERS, 1.0F, 1.0F);
 			BlackCandleAdvancements.awardBlackfireActivated(player);
 			BlackfireBosses.recordActivation(player);
 			DeepImpact.onBlackfireActivated(player);

@@ -59,6 +59,7 @@ public class BlackCandleMod {
 		BlackCandleModMenus.REGISTRY.register(modEventBus);
 		// Start of user code block mod init
 		net.mcreator.whitherskull.init.KiBlast3DEntityTypes.REGISTRY.register(modEventBus);
+		net.mcreator.whitherskull.init.StrikeEntityTypes.REGISTRY.register(modEventBus);
 		// End of user code block mod init
 	}
 

@@ -1,4 +1,10 @@
 {
-  "item.black_candle.ki_blast_3d": "Ki Blast 3D",
-  "entity.black_candle.ki_blast_3d": "Ki Blast 3D"
+  "item.black_candle.ki_blast_3d": "Kiblast",
+  "entity.black_candle.ki_blast_3d": "Kiblast",
+  "item.black_candle.strike": "Strike",
+  "entity.black_candle.strike": "Strike",
+  "subtitles.black_candle.powerup_sfx": "Blackfire ativa",
+  "subtitles.black_candle.powerup_2_sfx": "Blackfire 2 ativa",
+  "subtitles.black_candle.ki_blast_2": "Ki Blast disparado",
+  "subtitles.black_candle.ki_blast_5": "Strike disparado"
 }

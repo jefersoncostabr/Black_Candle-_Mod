@@ -24,12 +24,23 @@ public class KiBlast3DProjectileRenderer extends EntityRenderer<KiBlast3DProject
 	private static final int GLOW_COLOR = 0x33FFB040;
 	private static final int PROJECTILE_COLOR = 0xCCFFFFFF;
 	private static final float SPIN_DEGREES_PER_TICK = 6.0F;
+	private final Identifier texture;
+	private final float projectileScale;
+	private final int glowColor;
 
 	public static class State extends EntityRenderState {
 	}
 
 	public KiBlast3DProjectileRenderer(EntityRendererProvider.Context context) {
+		this(context, TEXTURE, 1.0F, GLOW_COLOR);
+	}
+
+	public KiBlast3DProjectileRenderer(EntityRendererProvider.Context context, Identifier texture,
+			float projectileScale, int glowColor) {
 		super(context);
+		this.texture = texture;
+		this.projectileScale = projectileScale;
+		this.glowColor = glowColor;
 		shadowRadius = 0.0F;
 	}
 
@@ -42,17 +53,17 @@ public class KiBlast3DProjectileRenderer extends EntityRenderer<KiBlast3DProject
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		poseStack.pushPose();
 		poseStack.rotateDegrees(Axis.YP, state.ageInTicks * SPIN_DEGREES_PER_TICK);
-		submitSphere(poseStack, collector, GLOW_SCALE, GLOW_COLOR, state.lightCoords);
-		submitSphere(poseStack, collector, 1.0F, PROJECTILE_COLOR, state.lightCoords);
+		submitSphere(poseStack, collector, projectileScale * GLOW_SCALE, glowColor, state.lightCoords);
+		submitSphere(poseStack, collector, projectileScale, PROJECTILE_COLOR, state.lightCoords);
 		poseStack.popPose();
 		super.submit(state, poseStack, collector, camera);
 	}
 
-	private static void submitSphere(PoseStack poseStack, SubmitNodeCollector collector, float scale,
+	private void submitSphere(PoseStack poseStack, SubmitNodeCollector collector, float scale,
 			int color, int light) {
 		poseStack.pushPose();
 		poseStack.scale(scale, scale, scale);
-		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(TEXTURE),
+		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(texture),
 				(pose, consumer) -> {
 					float[] v = KiBlast3DModel.VERTICES;
 					for (int i = 0; i < v.length; i += 8) {

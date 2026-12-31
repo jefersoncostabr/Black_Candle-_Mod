@@ -31,6 +31,8 @@ public class BlackCandleModItems {
 	// Start of user code block custom items
 	public static final DeferredItem<Item> KI_BLAST_3D = register("ki_blast_3d",
 			net.mcreator.whitherskull.item.KiBlast3DItem::new);
+	public static final DeferredItem<Item> STRIKE = register("strike",
+			net.mcreator.whitherskull.item.StrikeItem::new);
 	public static final DeferredItem<Item> CURSED_BLACK_CANDLE = register("cursed_black_candle",
 			properties -> new Item(properties.stacksTo(1).equippable(EquipmentSlot.OFFHAND).component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
 	public static final DeferredItem<Item> TUTORIAL_BOOK = register("tutorial_book", properties -> new net.minecraft.world.item.WrittenBookItem(properties.stacksTo(1)

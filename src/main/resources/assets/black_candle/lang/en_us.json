@@ -4,6 +4,12 @@
   "item.black_candle.hope_breaker": "Hope Breaker",
   "item.black_candle.bancada_canddle": "Bancada Canddle",
   "item.black_candle.coracao_obscuro": "Coracao Obscuro",
-  "item.black_candle.ki_blast_3d": "Ki Blast 3D",
-  "entity.black_candle.ki_blast_3d": "Ki Blast 3D"
+  "item.black_candle.ki_blast_3d": "Kiblast",
+  "entity.black_candle.ki_blast_3d": "Kiblast",
+  "item.black_candle.strike": "Strike",
+  "entity.black_candle.strike": "Strike",
+  "subtitles.black_candle.powerup_sfx": "Blackfire activates",
+  "subtitles.black_candle.powerup_2_sfx": "Blackfire 2 activates",
+  "subtitles.black_candle.ki_blast_2": "Ki Blast fires",
+  "subtitles.black_candle.ki_blast_5": "Strike fires"
 }

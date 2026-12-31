@@ -1,0 +1,26 @@
+{
+  "powerup_sfx": {
+    "subtitle": "subtitles.black_candle.powerup_sfx",
+    "sounds": [
+      "black_candle:powerup_sfx"
+    ]
+  },
+  "powerup_2_sfx": {
+    "subtitle": "subtitles.black_candle.powerup_2_sfx",
+    "sounds": [
+      "black_candle:powerup_2_parte2"
+    ]
+  },
+  "ki_blast_2": {
+    "subtitle": "subtitles.black_candle.ki_blast_2",
+    "sounds": [
+      "black_candle:ki_blast_2"
+    ]
+  },
+  "ki_blast_5": {
+    "subtitle": "subtitles.black_candle.ki_blast_5",
+    "sounds": [
+      "black_candle:ki_blast_5"
+    ]
+  }
+}
