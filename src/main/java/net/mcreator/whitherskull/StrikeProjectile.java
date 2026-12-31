@@ -28,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class StrikeProjectile extends KiBlast3DProjectile {
 	private static final float HARD_BLOCK_HARDNESS = 5.0F;
+	private static final float ENTITY_HIT_MARGIN = 1.5F;
 	private static final int TRAIL_RADIUS_BLOCKS = 1;
 	private static final int MOB_IMPACT_BLOCK_RADIUS = 3;
 	private static final List<TagKey<Block>> ORE_TAGS = List.of(
@@ -79,6 +80,11 @@ public class StrikeProjectile extends KiBlast3DProjectile {
 			case BLACKFIRE -> 1.5;
 			case BLACKFIRE_TWO -> 2.0;
 		};
+	}
+
+	@Override
+	protected float entityHitMargin() {
+		return ENTITY_HIT_MARGIN;
 	}
 
 	@Override

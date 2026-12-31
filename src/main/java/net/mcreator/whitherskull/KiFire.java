@@ -309,7 +309,7 @@ public final class KiFire {
 			state.blackfireTwoFlightAttempted = false;
 			return;
 		}
-		if (state.levitating) {
+		if (state.levitating && !BlackfireTwo.isFlightReady(player)) {
 			BlackfireTwo.clearFlightReady(player);
 			state.blackfireTwoFlightAttempted = false;
 			return;

@@ -50,7 +50,8 @@ public final class BlackfireClientTick {
 			if ((jumpPressed || jumpReleased) && KiFire.isVisible(player))
 				ClientPacketDistributor.sendToServer(new KiFire.LevitationInput(jump));
 			if (KiFire.isVisible(player) && !player.onGround() && player.isFallFlying()
-					&& (jumpPressed || KiFire.isLevitating(player)))
+					&& (jumpPressed
+							|| (KiFire.isLevitating(player) && !BlackfireTwo.isFlightReady(player))))
 				player.stopFallFlying();
 			if (jumpPressed && KiFire.isVisible(player) && !player.onGround()) {
 				if (KiFire.isLevitating(player)
@@ -71,8 +72,6 @@ public final class BlackfireClientTick {
 			blackfireTwoFlightStarted = false;
 		if (player != null && !minecraft.isPaused() && !player.onGround()
 				&& !player.isInWater() && blackfireTwoFlightReady
-				&& !KiFire.isLevitating(player)
-				&& !player.input.keyPresses.jump()
 				&& !blackfireTwoFlightStarted && !player.isFallFlying()) {
 			player.startFallFlying();
 			blackfireTwoFlightStarted = true;

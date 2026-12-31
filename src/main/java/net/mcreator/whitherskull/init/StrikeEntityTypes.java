@@ -17,7 +17,7 @@ public final class StrikeEntityTypes {
 	public static final DeferredHolder<EntityType<?>, EntityType<StrikeProjectile>> STRIKE = REGISTRY.register(
 			"strike",
 			() -> EntityType.Builder.<StrikeProjectile>of(StrikeProjectile::new, MobCategory.MISC)
-					.sized(5.0F, 5.0F)
+					.sized(7.0F, 7.0F)
 					.clientTrackingRange(8)
 					.updateInterval(1)
 					.build(ResourceKey.create(Registries.ENTITY_TYPE,

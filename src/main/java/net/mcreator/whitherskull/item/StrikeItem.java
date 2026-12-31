@@ -11,9 +11,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public class StrikeItem extends KiBlast3DItem {
-	private static final int SHOT_INTERVAL_TICKS = 10;
+	private static final int SHOT_INTERVAL_TICKS = 30;
 	private static final float PROJECTILE_SPEED = 0.35F;
-	private static final float MAX_PROJECTILE_SPEED = 0.6F;
+	private static final float MAX_PROJECTILE_SPEED = 0.7F;
 
 	public StrikeItem(Item.Properties properties) {
 		super(properties);

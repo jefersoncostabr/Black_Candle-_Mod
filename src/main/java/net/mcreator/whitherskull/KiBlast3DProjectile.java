@@ -15,10 +15,12 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -28,6 +30,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 /**
@@ -37,6 +40,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 @EventBusSubscriber(modid = BlackCandleMod.MODID)
 public class KiBlast3DProjectile extends ThrowableItemProjectile {
 	private static final int MAX_LIFETIME_TICKS = 100;
+	private static final float ENTITY_HIT_MARGIN = 0.6F;
 	private static final Map<Item, Item> COOKED_MEAT = Map.of(
 			Items.BEEF, Items.COOKED_BEEF,
 			Items.PORKCHOP, Items.COOKED_PORKCHOP,
@@ -93,15 +97,52 @@ public class KiBlast3DProjectile extends ThrowableItemProjectile {
 		return variant.knockback;
 	}
 
+	protected float entityHitMargin() {
+		return ENTITY_HIT_MARGIN;
+	}
+
 	protected boolean shouldDropBlock(BlockState state) {
 		return true;
 	}
 
 	@Override
 	public void tick() {
+		EntityHitResult expandedHit = level().isClientSide() ? null : findExpandedEntityHit();
 		super.tick();
-		if (!level().isClientSide() && tickCount >= MAX_LIFETIME_TICKS)
+		if (!level().isClientSide() && tickCount >= MAX_LIFETIME_TICKS) {
 			discard();
+			return;
+		}
+
+		if (expandedHit == null || !isAlive()
+				|| !(expandedHit.getEntity() instanceof LivingEntity target)
+				|| !target.isAlive() || !canHitEntity(target))
+			return;
+
+		if (!EventHooks.onProjectileImpact(this, expandedHit))
+			setPos(expandedHit.getLocation());
+		hitTargetOrDeflectSelf(expandedHit);
+	}
+
+	private EntityHitResult findExpandedEntityHit() {
+		Vec3 from = position();
+		Vec3 movement = getDeltaMovement().scale(isInWater() ? 0.8F : getAirDrag());
+		Vec3 to = from.add(movement);
+		HitResult blockHit = level().clipIncludingBorder(new ClipContext(
+				from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+		if (blockHit.getType() != HitResult.Type.MISS)
+			to = blockHit.getLocation();
+
+		AABB searchArea = getBoundingBox().expandTowards(movement).inflate(1.0);
+		EntityHitResult vanillaHit = ProjectileUtil.getEntityHitResult(
+				level(), this, from, to, searchArea, this::canHitEntity, ProjectileUtil.computeMargin(this));
+		if (vanillaHit != null)
+			return null;
+
+		return ProjectileUtil.getEntityHitResult(
+				level(), this, from, to, searchArea,
+				entity -> entity instanceof LivingEntity && canHitEntity(entity),
+				entityHitMargin());
 	}
 
 	@Override
