@@ -16,6 +16,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 public final class BlackfireClientTick {
 	private static LocalPlayer lastPlayer;
 	private static boolean useHeld;
+	private static boolean blackfireTwoFlightStarted;
 	private static boolean jumpHeld;
 	private static int levitationBoostTicks;
 	private static int lastJumpTick = Integer.MIN_VALUE;
@@ -30,6 +31,7 @@ public final class BlackfireClientTick {
 		if (player != lastPlayer) {
 			lastPlayer = player;
 			useHeld = false;
+			blackfireTwoFlightStarted = false;
 			jumpHeld = false;
 			levitationBoostTicks = 0;
 			lastJumpTick = Integer.MIN_VALUE;
@@ -61,9 +63,14 @@ public final class BlackfireClientTick {
 		if (player != null && !minecraft.isPaused()
 				&& KiFire.isVisible(player) && KiFireConfig.get().autoSprint())
 			player.setSprinting(true);
+		boolean blackfireTwoFlightReady = player != null && BlackfireTwo.isFlightReady(player);
+		if (!blackfireTwoFlightReady)
+			blackfireTwoFlightStarted = false;
 		if (player != null && !minecraft.isPaused() && !player.onGround()
-				&& BlackfireTwo.isFlightReady(player) && !player.isFallFlying())
+				&& blackfireTwoFlightReady && !blackfireTwoFlightStarted && !player.isFallFlying()) {
 			player.startFallFlying();
+			blackfireTwoFlightStarted = true;
+		}
 		if (player != null && !minecraft.isPaused() && !player.onGround()) {
 			var movement = player.getDeltaMovement();
 			if (KiFire.isLevitating(player) && !player.isFallFlying()

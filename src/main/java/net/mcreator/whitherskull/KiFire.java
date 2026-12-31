@@ -287,6 +287,8 @@ public final class KiFire {
 				player.stopFallFlying();
 				state.blackfireTwoGliding = false;
 				if (player.onGround()) {
+					BlackfireTwo.clearFlightReady(player);
+					state.blackfireTwoFlightAttempted = false;
 					setLevitating(player, state, false);
 					state.levitationBoostTicks = 0;
 					state.lastLevitationJumpTick = Long.MIN_VALUE;
@@ -295,14 +297,30 @@ public final class KiFire {
 			}
 			return;
 		}
-		if (!BlackfireTwo.isActive(player) || player.onGround() || !BlackfireTwo.isFlightReady(player))
+		if (!BlackfireTwo.isActive(player)) {
+			state.blackfireTwoFlightAttempted = false;
 			return;
+		}
+		if (player.onGround()) {
+			if (state.blackfireTwoFlightAttempted) {
+				BlackfireTwo.clearFlightReady(player);
+				state.blackfireTwoFlightAttempted = false;
+			}
+			return;
+		}
+		if (!BlackfireTwo.isFlightReady(player)) {
+			state.blackfireTwoFlightAttempted = false;
+			return;
+		}
 
+		state.blackfireTwoFlightAttempted = true;
 		setLevitating(player, state, false);
 		if (!player.isFallFlying())
 			player.startFallFlying();
-		if (player.isFallFlying() && BlackfireTwo.consumeFlightReady(player))
+		if (player.isFallFlying() && BlackfireTwo.consumeFlightReady(player)) {
 			state.blackfireTwoGliding = true;
+			state.blackfireTwoFlightAttempted = false;
+		}
 	}
 
 	public static void onJumpPressed(ServerPlayer player) {
@@ -629,6 +647,9 @@ public final class KiFire {
 			player.stopFallFlying();
 			state.blackfireTwoGliding = false;
 		}
+		if (state != null)
+			state.blackfireTwoFlightAttempted = false;
+		BlackfireTwo.clearFlightReady(player);
 		setLevitating(player, state, false);
 		if (state != null && !player.onGround()) {
 			SLOW_FALLING.put(player, BLACKFIRE_EXHAUSTED_FALL_TICKS);
@@ -662,6 +683,11 @@ public final class KiFire {
 			return;
 		}
 		if (!isVisible(player)) {
+			gesture.crouchTicks = 0;
+			gesture.toggled = false;
+			return;
+		}
+		if (!player.onGround()) {
 			gesture.crouchTicks = 0;
 			gesture.toggled = false;
 			return;
@@ -900,6 +926,7 @@ public final class KiFire {
 		private BlockPos lastPlantScanPosition;
 		private boolean levitating;
 		private boolean blackfireTwoGliding;
+		private boolean blackfireTwoFlightAttempted;
 		private boolean jumpHeld;
 		private int levitationBoostTicks;
 		private long leftGroundTick = Long.MIN_VALUE;

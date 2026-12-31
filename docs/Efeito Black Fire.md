@@ -12,7 +12,7 @@ Com uma vela preta vanilla ou a Vela Preta Amaldiçoada na mão esquerda, pressi
 
 - Se Blackfire estiver inativo, a sequência ativa Blackfire 1; se Blackfire 1 estiver ativo, a sequência ativa Blackfire 2.
 
-Para desativar Blackfire, mantenha **Agachar** por 3 segundos (60 ticks):
+Para desativar Blackfire, estando no chão, mantenha **Agachar** por 3 segundos (60 ticks). Se sair do chão, o contador zera; agachar no ar não desativa a forma:
 
 1. Isso só desativa a forma quando Blackfire está ativo; agachar não ativa Blackfire.
 2. Cada permanência agachado gera no máximo uma desativação. Solte Agachar antes de tentar novamente.
@@ -51,7 +51,7 @@ O estado de levitação é sincronizado com o cliente; a velocidade vertical é 
 
 O controle utiliza a entrada final de movimento do jogador, a mesma usada pelo Minecraft e pelo painel de debug. Assim, teclado e mods de controle compartilham o estado de pular sem depender diretamente da tecla física.
 
-Depois de usar um impulso de Correnteza da Hope Breaker com Blackfire 2 ativo, o voo planado com a física da Elytra começa automaticamente assim que o impulso tira o jogador do chão; não é necessário equipar uma Elytra. A pose do corpo é a padrão, sem a inclinação extra do Blackfire. Cada impulso libera uma ativação do planeio; o voo termina ao tocar o chão ou quando Blackfire acaba. É necessário outro impulso para iniciar um novo planeio.
+Com Blackfire 2, usar Correnteza com a Hope Breaker ativa automaticamente o voo planado estilo Elytra quando o impulso tira o jogador do chão. Ao tocar o chão, esse voo é cancelado e não reativa ao pular ou cair de novo: para voar novamente, é necessário estar em Blackfire 2 e usar Correnteza outra vez. Isso não altera o voo de uma Elytra normal nem a mecânica de levitação.
 
 Se o Blackfire terminar enquanto o jogador estiver no ar, qualquer subida para imediatamente. O personagem então cai lentamente por dois segundos; após esse período, volta à gravidade normal. Se tocar o chão antes, a queda lenta termina.
 
@@ -97,7 +97,7 @@ Com menos de 3 pontos de fome, o bônus especial de velocidade e todas as exaust
 
 ## Impulso da Hope Breaker
 
-Com Blackfire ativo e a Hope Breaker na mão, segure e solte o botão de uso. No chão, olhe pelo menos 3° acima do horizonte; no ar, qualquer ângulo funciona. Após a carga normal do tridente, o jogador recebe um impulso equivalente a Correnteza III, sem precisar de água ou do encantamento. O impulso segue a direção da mira sem o giro/barrel roll da animação de Correnteza. Cada impulso consome um ponto de durabilidade e tem intervalo de um segundo. Com Blackfire 2 ativo, cada impulso também inicia automaticamente o voo planado quando o jogador estiver no ar.
+Com Blackfire ativo e a Hope Breaker na mão, segure e solte o botão de uso. No chão, olhe pelo menos 3° acima do horizonte; no ar, qualquer ângulo funciona. Após a carga normal do tridente, o jogador recebe um impulso equivalente a Correnteza III, sem precisar de água ou do encantamento. O impulso segue a direção da mira sem o giro/barrel roll da animação de Correnteza. Cada impulso consome um ponto de durabilidade e tem intervalo de um segundo. Com Blackfire 2 ativo, o impulso também ativa o voo planado estilo Elytra quando o jogador estiver no ar.
 
 Durante o segundo após o impulso, os controles de levitação ficam suspensos para preservar a trajetória vertical da Hope Breaker, inclusive ao apontar para baixo.
 

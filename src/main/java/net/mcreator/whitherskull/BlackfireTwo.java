@@ -39,7 +39,6 @@ public final class BlackfireTwo {
 		if (!KiFire.isVisible(player)) {
 			player.removeData(ACTIVE_SINCE);
 			player.removeData(FLIGHT_READY);
-			return;
 		}
 	}
 
@@ -61,7 +60,7 @@ public final class BlackfireTwo {
 	}
 
 	public static void markFlightReadyAfterRiptide(Player player) {
-		if (isActive(player))
+		if (isActive(player) && !player.isFallFlying())
 			player.setData(FLIGHT_READY, true);
 	}
 
@@ -74,6 +73,10 @@ public final class BlackfireTwo {
 			return false;
 		player.removeData(FLIGHT_READY);
 		return true;
+	}
+
+	public static void clearFlightReady(Player player) {
+		player.removeData(FLIGHT_READY);
 	}
 
 	public static int visualFrame(Player player, float partialTick, float frameDurationMs) {
