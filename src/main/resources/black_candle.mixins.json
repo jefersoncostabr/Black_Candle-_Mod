@@ -20,6 +20,7 @@
     "AbstractClientPlayerBlackfireFovMixin",
     "BlackfireFlameRendererMixin",
     "BlackfireScreenEffectMixin",
+    "FirstPersonBlackfireOutlineMixin",
     "EntityBlackfireFlameMixin",
     "HopeBreakerProjectileRendererMixin",
     "LocalPlayerKiFireSprintMixin",

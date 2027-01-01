@@ -34,7 +34,7 @@ public final class BlackfireOutlineVisuals {
 			@Override
 			public <T extends Avatar & ClientAvatarEntity> void accept(
 					T avatar, AvatarRenderState state) {
-				if (!(avatar instanceof Player player) || !KiFire.isVisible(player))
+				if (!(avatar instanceof Player player) || !KiFire.isBlackfireAuraActive(player))
 					return;
 
 				int pulseColor = getPulseColor(player);
@@ -42,6 +42,10 @@ public final class BlackfireOutlineVisuals {
 					state.outlineColor = pulseColor;
 			}
 		});
+	}
+
+	public static int getFirstPersonPulseColor(Player player) {
+		return KiFire.isBlackfireAuraActive(player) ? getPulseColor(player) : 0;
 	}
 
 	private static int getPulseColor(Player player) {

@@ -63,7 +63,17 @@ public final class KiFire {
 			BlackCandleMod.MODID, "ki_fire_levitation_suppressed_until");
 	private static final Identifier SLOW_FALL_ATTACHMENT_ID = Identifier.fromNamespaceAndPath(
 			BlackCandleMod.MODID, "ki_fire_slow_fall");
+	private static final Identifier BLACKFIRE_AURA_ATTACHMENT_ID = Identifier.fromNamespaceAndPath(
+			BlackCandleMod.MODID, "blackfire_aura_active");
+	private static final Identifier BLACKFIRE_AURA_BONUS_STEPS_ATTACHMENT_ID = Identifier.fromNamespaceAndPath(
+			BlackCandleMod.MODID, "blackfire_aura_bonus_steps");
+	private static final Identifier BLACKFIRE_AURA_CONCENTRATING_ATTACHMENT_ID = Identifier.fromNamespaceAndPath(
+			BlackCandleMod.MODID, "blackfire_aura_concentrating");
 	private static final Identifier SPRINT_SPEED_MODIFIER_ID = Identifier.fromNamespaceAndPath(BlackCandleMod.MODID, "ki_fire_sprint_speed");
+	private static final Identifier BLACKFIRE_AURA_ATTACK_DAMAGE_MODIFIER_ID = Identifier.fromNamespaceAndPath(
+			BlackCandleMod.MODID, "blackfire_aura_attack_damage");
+	private static final Identifier BLACKFIRE_AURA_ARMOR_MODIFIER_ID = Identifier.fromNamespaceAndPath(
+			BlackCandleMod.MODID, "blackfire_aura_armor");
 	private static final Identifier BLACKFIRE_TWO_ATTACK_DAMAGE_MODIFIER_ID = Identifier.fromNamespaceAndPath(
 			BlackCandleMod.MODID, "blackfire_two_attack_damage");
 	private static final Identifier BLACKFIRE_TWO_ARMOR_MODIFIER_ID = Identifier.fromNamespaceAndPath(
@@ -88,6 +98,9 @@ public final class KiFire {
 	private static final double BLACKFIRE_EXHAUSTED_FALL_SPEED = -0.05;
 	private static final int BLACKFIRE_EXHAUSTED_FALL_TICKS = 40;
 	private static final int BLACKFIRE_TWO_DEMOTION_BONUS_TICKS = 10 * 20;
+	private static final int BLACKFIRE_AURA_CHARGE_INTERVAL_TICKS = 30;
+	private static final int BLACKFIRE_AURA_BASE_BONUS_STEPS = 2;
+	private static final int BLACKFIRE_AURA_MAX_BONUS_STEPS = 6;
 	// Regeneração obscura: comer carne podre concede 30 s, ou 60 s se o Blackfire estiver ativo.
 	private static final int ROTTEN_FLESH_REGEN_TICKS = 600;
 	private static final int BLACKFIRE_ROTTEN_FLESH_REGEN_TICKS = 1200;
@@ -99,6 +112,12 @@ public final class KiFire {
 			.sync(ByteBufCodecs.VAR_LONG).build();
 	private static final AttachmentType<Boolean> SLOW_FALL = AttachmentType.builder(() -> false)
 			.sync(ByteBufCodecs.BOOL).build();
+	private static final AttachmentType<Boolean> BLACKFIRE_AURA_ACTIVE = AttachmentType.builder(() -> false)
+			.sync(ByteBufCodecs.BOOL).build();
+	private static final AttachmentType<Integer> BLACKFIRE_AURA_BONUS_STEPS = AttachmentType.builder(() -> 0)
+			.sync(ByteBufCodecs.VAR_INT).build();
+	private static final AttachmentType<Boolean> BLACKFIRE_AURA_CONCENTRATING = AttachmentType.builder(() -> false)
+			.sync(ByteBufCodecs.BOOL).build();
 	private static final Map<ServerPlayer, State> ACTIVE = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, Integer> SLOW_FALLING = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, CrouchToggleGesture> CROUCH_TOGGLE_GESTURES = new IdentityHashMap<>();
@@ -106,6 +125,8 @@ public final class KiFire {
 	private static final Map<ServerPlayer, Double> LAST_GROUND_SPRINT_SPEED = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, Integer> FIRE_SOUND_COOLDOWN = new IdentityHashMap<>();
 	private static final Map<ServerPlayer, Integer> ROTTEN_FLESH_REGEN = new IdentityHashMap<>();
+	private static final Map<ServerPlayer, Boolean> BLACKFIRE_AURA_HOLDING = new IdentityHashMap<>();
+	private static final Map<ServerPlayer, Integer> BLACKFIRE_AURA_CHARGE_TICKS = new IdentityHashMap<>();
 
 	private KiFire() {
 	}
@@ -122,6 +143,30 @@ public final class KiFire {
 		}
 	}
 
+	public record BlackfireAuraToggleInput(boolean requested) implements CustomPacketPayload {
+		public static final Type<BlackfireAuraToggleInput> TYPE = new Type<>(Identifier.fromNamespaceAndPath(
+				BlackCandleMod.MODID, "blackfire_aura_toggle_input"));
+		public static final StreamCodec<? super RegistryFriendlyByteBuf, BlackfireAuraToggleInput> STREAM_CODEC =
+				ByteBufCodecs.BOOL.map(BlackfireAuraToggleInput::new, BlackfireAuraToggleInput::requested);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	public record BlackfireAuraHoldInput(boolean held) implements CustomPacketPayload {
+		public static final Type<BlackfireAuraHoldInput> TYPE = new Type<>(Identifier.fromNamespaceAndPath(
+				BlackCandleMod.MODID, "blackfire_aura_hold_input"));
+		public static final StreamCodec<? super RegistryFriendlyByteBuf, BlackfireAuraHoldInput> STREAM_CODEC =
+				ByteBufCodecs.BOOL.map(BlackfireAuraHoldInput::new, BlackfireAuraHoldInput::held);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	@SubscribeEvent
 	public static void registerAttachment(RegisterEvent event) {
 		event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ATTACHMENT_ID, () -> FIRE);
@@ -129,6 +174,12 @@ public final class KiFire {
 		event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES,
 				LEVITATION_CONTROL_SUPPRESSED_UNTIL_ID, () -> LEVITATION_CONTROL_SUPPRESSED_UNTIL);
 		event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SLOW_FALL_ATTACHMENT_ID, () -> SLOW_FALL);
+		event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES,
+				BLACKFIRE_AURA_ATTACHMENT_ID, () -> BLACKFIRE_AURA_ACTIVE);
+		event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES,
+				BLACKFIRE_AURA_BONUS_STEPS_ATTACHMENT_ID, () -> BLACKFIRE_AURA_BONUS_STEPS);
+		event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES,
+				BLACKFIRE_AURA_CONCENTRATING_ATTACHMENT_ID, () -> BLACKFIRE_AURA_CONCENTRATING);
 	}
 
 	@SubscribeEvent
@@ -149,6 +200,23 @@ public final class KiFire {
 			if (payload.pressed() && context.player() instanceof ServerPlayer player)
 				handleUseClickInput(player);
 		});
+		registrar.playToServer(BlackfireAuraToggleInput.TYPE, BlackfireAuraToggleInput.STREAM_CODEC,
+				(payload, context) -> {
+					if (payload.requested() && context.player() instanceof ServerPlayer player)
+						toggleBlackfireAura(player);
+				});
+		registrar.playToServer(BlackfireAuraHoldInput.TYPE, BlackfireAuraHoldInput.STREAM_CODEC,
+				(payload, context) -> {
+					if (!(context.player() instanceof ServerPlayer player))
+						return;
+					if (payload.held()) {
+						BLACKFIRE_AURA_HOLDING.put(player, true);
+					} else {
+						BLACKFIRE_AURA_HOLDING.remove(player);
+						BLACKFIRE_AURA_CHARGE_TICKS.remove(player);
+						setBlackfireAuraConcentrating(player, false);
+					}
+				});
 	}
 
 	@SubscribeEvent
@@ -234,6 +302,7 @@ public final class KiFire {
 
 		for (var level : event.getServer().getAllLevels()) {
 			for (ServerPlayer player : level.players()) {
+				tickBlackfireAuraCharge(player);
 				tickRottenFleshRegeneration(player);
 				updateCrouchToggle(player);
 				DeepImpact.tick(player);
@@ -546,6 +615,69 @@ public final class KiFire {
 		if (!burningTime.hasModifier(DEFENSE_MODIFIER_ID))
 			burningTime.addTransientModifier(new AttributeModifier(DEFENSE_MODIFIER_ID, -0.15,
 					AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+	}
+
+	private static void tickBlackfireAuraCharge(ServerPlayer player) {
+		if (!isBlackfireAuraActive(player) || !BLACKFIRE_AURA_HOLDING.containsKey(player)) {
+			BLACKFIRE_AURA_CHARGE_TICKS.remove(player);
+			setBlackfireAuraConcentrating(player, false);
+			return;
+		}
+
+		Integer storedSteps = player.getExistingDataOrNull(BLACKFIRE_AURA_BONUS_STEPS);
+		int currentSteps = storedSteps == null ? BLACKFIRE_AURA_BASE_BONUS_STEPS : storedSteps;
+		if (currentSteps >= BLACKFIRE_AURA_MAX_BONUS_STEPS) {
+			BLACKFIRE_AURA_CHARGE_TICKS.remove(player);
+			setBlackfireAuraConcentrating(player, false);
+			return;
+		}
+		setBlackfireAuraConcentrating(player, true);
+
+		int heldTicks = BLACKFIRE_AURA_CHARGE_TICKS.getOrDefault(player, 0) + 1;
+		if (heldTicks < BLACKFIRE_AURA_CHARGE_INTERVAL_TICKS) {
+			BLACKFIRE_AURA_CHARGE_TICKS.put(player, heldTicks);
+			return;
+		}
+		BLACKFIRE_AURA_CHARGE_TICKS.remove(player);
+
+		int nextSteps = currentSteps + 1;
+		player.setData(BLACKFIRE_AURA_BONUS_STEPS, nextSteps);
+		applyBlackfireAuraAttributes(player, nextSteps);
+		if (nextSteps >= BLACKFIRE_AURA_MAX_BONUS_STEPS)
+			setBlackfireAuraConcentrating(player, false);
+	}
+
+	private static void applyBlackfireAuraAttributes(ServerPlayer player, int bonusSteps) {
+		double bonus = bonusSteps * 0.5;
+		setAttributeModifier(player.getAttribute(Attributes.ATTACK_DAMAGE),
+				BLACKFIRE_AURA_ATTACK_DAMAGE_MODIFIER_ID, bonus);
+		setAttributeModifier(player.getAttribute(Attributes.ARMOR),
+				BLACKFIRE_AURA_ARMOR_MODIFIER_ID, bonus);
+	}
+
+	private static void setAttributeModifier(AttributeInstance attribute, Identifier modifierId, double amount) {
+		if (attribute == null)
+			return;
+		AttributeModifier currentModifier = attribute.getModifier(modifierId);
+		if (currentModifier == null || Double.compare(currentModifier.amount(), amount) != 0) {
+			attribute.removeModifier(modifierId);
+			attribute.addTransientModifier(new AttributeModifier(modifierId, amount,
+					AttributeModifier.Operation.ADD_VALUE));
+		}
+	}
+
+	private static void removeBlackfireAuraAttributes(ServerPlayer player) {
+		AttributeInstance attackDamage = player.getAttribute(Attributes.ATTACK_DAMAGE);
+		if (attackDamage != null)
+			attackDamage.removeModifier(BLACKFIRE_AURA_ATTACK_DAMAGE_MODIFIER_ID);
+		AttributeInstance armor = player.getAttribute(Attributes.ARMOR);
+		if (armor != null)
+			armor.removeModifier(BLACKFIRE_AURA_ARMOR_MODIFIER_ID);
+	}
+
+	private static void setBlackfireAuraConcentrating(ServerPlayer player, boolean concentrating) {
+		if (isBlackfireAuraConcentrating(player) != concentrating)
+			player.setData(BLACKFIRE_AURA_CONCENTRATING, concentrating);
 	}
 
 	private static void removeDefenses(ServerPlayer player) {
@@ -874,11 +1006,56 @@ public final class KiFire {
 			player.removeData(SLOW_FALL);
 			CROUCH_TOGGLE_GESTURES.remove(player);
 			stopBlackfire(player);
+			clearBlackfireAura(player);
 		}
 	}
 
 	public static boolean isVisible(Player player) {
 		return !player.isSpectator() && Boolean.TRUE.equals(player.getExistingDataOrNull(FIRE));
+	}
+
+	public static boolean isBlackfireAuraActive(Player player) {
+		return Boolean.TRUE.equals(player.getExistingDataOrNull(BLACKFIRE_AURA_ACTIVE));
+	}
+
+	public static int blackfireAuraBonusSteps(Player player) {
+		if (!isBlackfireAuraActive(player))
+			return 0;
+		Integer steps = player.getExistingDataOrNull(BLACKFIRE_AURA_BONUS_STEPS);
+		return steps == null ? BLACKFIRE_AURA_BASE_BONUS_STEPS : steps;
+	}
+
+	public static boolean canIncreaseBlackfireAuraBonus(Player player) {
+		return isBlackfireAuraActive(player)
+				&& blackfireAuraBonusSteps(player) < BLACKFIRE_AURA_MAX_BONUS_STEPS;
+	}
+
+	public static boolean isBlackfireAuraConcentrating(Player player) {
+		return Boolean.TRUE.equals(player.getExistingDataOrNull(BLACKFIRE_AURA_CONCENTRATING));
+	}
+
+	private static void toggleBlackfireAura(ServerPlayer player) {
+		boolean active = !isBlackfireAuraActive(player);
+		if (active) {
+			if (player.getFoodData().getFoodLevel() <= 0)
+				return;
+			player.setData(BLACKFIRE_AURA_ACTIVE, true);
+			player.setData(BLACKFIRE_AURA_BONUS_STEPS, BLACKFIRE_AURA_BASE_BONUS_STEPS);
+			applyBlackfireAuraAttributes(player, BLACKFIRE_AURA_BASE_BONUS_STEPS);
+			if (BLACKFIRE_AURA_HOLDING.containsKey(player))
+				setBlackfireAuraConcentrating(player, true);
+		} else {
+			clearBlackfireAura(player);
+		}
+	}
+
+	private static void clearBlackfireAura(ServerPlayer player) {
+		player.removeData(BLACKFIRE_AURA_ACTIVE);
+		player.removeData(BLACKFIRE_AURA_BONUS_STEPS);
+		setBlackfireAuraConcentrating(player, false);
+		BLACKFIRE_AURA_HOLDING.remove(player);
+		BLACKFIRE_AURA_CHARGE_TICKS.remove(player);
+		removeBlackfireAuraAttributes(player);
 	}
 
 	public static boolean isLevitating(Player player) {

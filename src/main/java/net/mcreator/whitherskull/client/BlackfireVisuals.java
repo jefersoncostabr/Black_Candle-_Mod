@@ -37,6 +37,12 @@ public final class BlackfireVisuals {
 		event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
 			@Override
 			public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
+				if (avatar instanceof Player player && KiFire.isBlackfireAuraConcentrating(player)) {
+					double phase = (player.tickCount + state.partialTick) * 1.7;
+					state.bodyRot += (float) Math.sin(phase) * 1.5F;
+					state.xRot += (float) Math.sin(phase * 1.31) * 0.4F;
+				}
+
 				Float scale = null;
 				if (avatar instanceof Player player && KiFire.isVisible(player)) {
 					scale = NORMAL_FLAME_SCALE + 1.5F * flameBurstProgress(player);
