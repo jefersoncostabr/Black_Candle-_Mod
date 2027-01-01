@@ -40,7 +40,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 @EventBusSubscriber(modid = BlackCandleMod.MODID)
 public class KiBlast3DProjectile extends ThrowableItemProjectile {
 	private static final int MAX_LIFETIME_TICKS = 100;
-	private static final float ENTITY_HIT_MARGIN = 0.6F;
+	private static final float ENTITY_HIT_MARGIN = 1.0F;
 	private static final Map<Item, Item> COOKED_MEAT = Map.of(
 			Items.BEEF, Items.COOKED_BEEF,
 			Items.PORKCHOP, Items.COOKED_PORKCHOP,
@@ -133,7 +133,7 @@ public class KiBlast3DProjectile extends ThrowableItemProjectile {
 		if (blockHit.getType() != HitResult.Type.MISS)
 			to = blockHit.getLocation();
 
-		AABB searchArea = getBoundingBox().expandTowards(movement).inflate(1.0);
+		AABB searchArea = getBoundingBox().expandTowards(movement).inflate(Math.max(1.0, entityHitMargin()));
 		EntityHitResult vanillaHit = ProjectileUtil.getEntityHitResult(
 				level(), this, from, to, searchArea, this::canHitEntity, ProjectileUtil.computeMargin(this));
 		if (vanillaHit != null)
@@ -224,9 +224,9 @@ public class KiBlast3DProjectile extends ThrowableItemProjectile {
 	}
 
 	public enum Variant {
-		UNTRANSFORMED(2.0, 0.30, 14.0F, 4.0F, false),
-		BLACKFIRE(2.5, 0.50, 16.0F, 5.0F, true),
-		BLACKFIRE_TWO(3.0, 0.80, 18.0F, 6.0F, true);
+		UNTRANSFORMED(2.0, 0.42, 19.6F, 7.84F, false),
+		BLACKFIRE(2.5, 0.70, 22.4F, 9.8F, true),
+		BLACKFIRE_TWO(3.0, 1.12, 25.2F, 11.76F, true);
 
 		private final double areaRadius;
 		private final double knockback;

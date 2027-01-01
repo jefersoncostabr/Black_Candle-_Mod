@@ -19,6 +19,8 @@ Para desativar Blackfire, estando no chão, mantenha **Agachar** por 3 segundos 
 
 A sequência de três agachamentos continua reservada ao Impacto Profundo quando Blackfire está ativo (veja abaixo).
 
+Os projéteis **Ki Blast** e **Strike** usam a forma ativa no momento do disparo para definir dano, empurrão e raio de explosão: Blackfire e Blackfire 2 aumentam esses valores. Confira todos os números em [projeteis-kiblast-strike.md](projeteis-kiblast-strike.md).
+
 Ao ativar o Blackfire 1, o personagem é colocado de pé. Essa mudança não se aplica ao Blackfire 2.
 
 ### Ativar Blackfire 2

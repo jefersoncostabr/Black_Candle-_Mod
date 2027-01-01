@@ -15,3 +15,5 @@ mesma versão no cliente e no servidor. As páginas atuais estão em português.
 
 As listas e a disposição dos ingredientes são textos manuais: atualize o livro
 quando as receitas condicionais ou a receita da Hope Breaker mudarem.
+
+Os projéteis **Ki Blast** e **Strike** não têm páginas próprias no livro tutorial. Seus valores por forma (dano direto, dano de área, empurrão, raio e margem de acerto) estão documentados em [projeteis-kiblast-strike.md](projeteis-kiblast-strike.md).
